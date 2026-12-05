@@ -2,7 +2,7 @@
 
 A single-file asset allocation dashboard for a fictional $10.0B foundation, plus the Python scripts that generate every number in it.
 
-**Live demo:** _(added when GitHub Pages is enabled)_
+**Live demo:** https://dashwick.github.io/investment-office-portfolio-dashboard/
 
 ![Dashboard overview](docs/screenshot.png)
 
