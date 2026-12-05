@@ -55,7 +55,7 @@ docs/                       built site (served by GitHub Pages)
 
 ## Author
 
-khaimnguyen
+Dashwick
 
 ## License
 
