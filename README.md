@@ -1,4 +1,4 @@
-# Dashwick — Foundation Portfolio Dashboard
+# Investment Office Portfolio Dashboard
 
 A single-file asset allocation dashboard for a fictional $10.0B foundation, plus the Python scripts that generate every number in it.
 
