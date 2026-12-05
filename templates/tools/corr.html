@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation Matrix</title>
+<style>
+  :root{
+    color-scheme: light;
+    --page:#f4f4f1; --card:#fff; --surface:#fcfcfb;
+    --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --base:#c3c2b7;
+    --blue:#2a78d6; --blue-dk:#184f95;
+    --green:#0a6b3d; --red:#8e2020; --amber:#7a5500;
+    --sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);
+       font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1380px;margin:0 auto;padding:0 20px 70px}
+  header{background:var(--card);border-bottom:1px solid var(--grid);padding:22px 0 0}
+  .hd{max-width:1380px;margin:0 auto;padding:0 20px}
+  .eyebrow{font-size:11px;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-size:25px;line-height:1.2;margin:5px 0 14px;letter-spacing:-.02em;font-weight:650}
+  nav{background:var(--card);border-bottom:1px solid var(--grid);position:sticky;top:0;z-index:30;
+      box-shadow:0 1px 3px rgba(11,11,11,.04)}
+  .tabs{max-width:1380px;margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{appearance:none;background:none;border:0;border-bottom:2.5px solid transparent;padding:12px 15px;
+       font:inherit;font-size:13.5px;font-weight:550;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .tab:hover{color:var(--ink);background:#fafaf8}
+  .tab[aria-selected="true"]{color:var(--blue-dk);border-bottom-color:var(--blue);font-weight:650}
+  .panel{display:none;padding-top:22px}
+  .panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--grid);border-radius:9px;padding:20px 22px;margin-bottom:14px}
+  h2{font-size:18px;margin:0 0 12px;letter-spacing:-.015em;font-weight:650}
+  h3{font-size:14.5px;margin:22px 0 8px;font-weight:650}
+  h3:first-child{margin-top:0}
+  p{margin:0 0 10px}
+  ul{margin:0 0 12px;padding-left:20px} li{margin-bottom:7px} li::marker{color:var(--muted)}
+  strong{font-weight:650}
+  .fine{font-size:12.5px;color:var(--muted);line-height:1.5}
+  code{font-family:var(--mono);font-size:12px;background:#f4f4f1;padding:1px 4px;border-radius:3px}
+  .box{border-radius:8px;padding:14px 16px;margin:0 0 14px;border-left:3.5px solid}
+  .box p:last-child,.box ul:last-child{margin-bottom:0}
+  .box .t{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+  .key{background:#f2f7fe;border-color:var(--blue)} .key .t{color:var(--blue-dk)}
+  .cau{background:#fdf6e6;border-color:#fab219} .cau .t{color:var(--amber)}
+  .neu{background:#f7f7f4;border-color:var(--base)} .neu .t{color:var(--ink2)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 10px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+     font-weight:700;padding:8px 10px;border-bottom:1.5px solid var(--base);white-space:nowrap;vertical-align:bottom}
+  td{padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+  tbody tr:hover{background:#fafaf8}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+  .g{color:var(--green);font-weight:650} .r{color:var(--red);font-weight:650}
+  .hi td{background:#f2f7fe} .hi td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+  /* heatmap */
+  .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .seg{display:inline-flex;border:1px solid var(--base);border-radius:7px;overflow:hidden;background:var(--surface)}
+  .seg button{appearance:none;background:none;border:0;border-right:1px solid var(--grid);padding:7px 13px;
+              font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{background:#f0f0ec}
+  .seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+  .hm{border-collapse:separate;border-spacing:1px;width:auto;margin:0;font-family:var(--mono)}
+  .hm th,.hm td{padding:0;border:0}
+  .hm .ch{font-size:9.5px;font-weight:700;color:var(--ink2);text-align:center;height:28px;
+          min-width:44px;vertical-align:bottom;padding:0 1px 3px;font-family:var(--sans);
+          text-transform:none;letter-spacing:0}
+  .hm .rh{font-size:10px;font-weight:700;color:var(--ink2);text-align:right;padding-right:6px;
+          white-space:nowrap;vertical-align:middle;font-family:var(--sans);
+          text-transform:none;letter-spacing:0}
+  .hm .grp{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+           text-align:right;padding:0 8px 0 0;white-space:nowrap;vertical-align:middle;font-family:var(--sans)}
+  .hm .cell{width:44px;height:30px;text-align:center;font-size:11px;font-weight:650;border-radius:4px;
+            font-variant-numeric:tabular-nums;position:relative}
+  .hm .cell.diag{background:#eeeeea !important;color:var(--muted) !important;font-weight:500}
+  .hm .cell.hl{outline:2px solid var(--ink);outline-offset:-2px;z-index:2}
+  .key-strip{display:flex;flex-wrap:wrap;gap:0;margin:16px 0 0;border-radius:5px;overflow:hidden;
+             border:1px solid var(--grid);max-width:760px}
+  .key-strip div{flex:1;min-width:60px;padding:6px 2px;text-align:center;font-size:10px;font-weight:700;
+                 font-family:var(--mono)}
+  .key-lab{display:flex;justify-content:space-between;max-width:760px;margin-top:5px;font-size:11px;
+           color:var(--muted)}
+  .readout{margin-top:12px;padding:11px 14px;background:var(--surface);border:1px solid var(--grid);
+           border-radius:7px;font-size:13.5px;min-height:42px}
+  .readout b{font-family:var(--mono)}
+  .brow{display:grid;grid-template-columns:112px 1fr 52px;gap:10px;align-items:center;margin-bottom:5px}
+  .blab{font-size:12.5px;color:var(--ink2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bval{font-size:12.5px;font-weight:650;font-family:var(--mono);text-align:right}
+  .btrack{position:relative;height:22px;background:#f7f7f4;border-radius:4px}
+  .bzero{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:var(--base);left:50%;z-index:1}
+  .bfill{position:absolute;top:0;bottom:0;border-radius:4px}
+  @media (max-width:900px){ .brow{grid-template-columns:88px 1fr 46px} h1{font-size:21px} }
+</style>
+<style id="tools-matrix-only">nav{display:none!important}#p2,#p3,#p4,#p5{display:none!important}#p1{display:block!important}</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="eyebrow">Example Foundation</div>
+    <h1>Correlation Matrix</h1>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  data-p="p1">Matrix</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p2">Findings</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p4">Sample Portfolio</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p5">Notes</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section class="panel on" id="p1">
+  <div class="card">
+    <div class="ctl" id="mSel"></div>
+    <div class="scroll"><div id="hm"></div></div>
+    <div class="key-strip" id="keyStrip"></div>
+    <div class="key-lab"><span>diversifies</span><span>moves with equity</span></div>
+    <div class="readout" id="ro">Hover a cell to read the pair.</div>
+
+    <h3>What the numbers mean</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Reading</th><th class="num">Variance shared<br>with equity</th>
+        <th class="num">Risk cut from a<br>50/50 blend</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sw" style="background:#14713f"></span> &nbsp;Below 0</td>
+          <td class="num">&mdash;</td><td class="num g">over 29%</td>
+          <td><strong>True hedge.</strong> Rises when equity falls.</td></tr>
+        <tr><td><span class="sw" style="background:#e6f7ea"></span><span class="sw" style="background:#c2ecd0"></span> &nbsp;0.0 to 0.2</td>
+          <td class="num">under 4%</td><td class="num g">23 to 29%</td>
+          <td><strong>Genuine diversifier.</strong> This is what you are paying for.</td></tr>
+        <tr><td><span class="sw" style="background:#9adfb4"></span><span class="sw" style="background:#72d09a"></span> &nbsp;0.2 to 0.4</td>
+          <td class="num">4 to 16%</td><td class="num">16 to 23%</td>
+          <td><strong>Useful.</strong> Real risk reduction, not complete.</td></tr>
+        <tr><td><span class="sw" style="background:#45bf80"></span><span class="sw" style="background:#ffd45e"></span> &nbsp;0.4 to 0.6</td>
+          <td class="num">16 to 36%</td><td class="num">11 to 16%</td>
+          <td><strong>Partial.</strong> Helps a bit, does not protect you.</td></tr>
+        <tr><td><span class="sw" style="background:#fbab52"></span><span class="sw" style="background:#f5814e"></span> &nbsp;0.6 to 0.8</td>
+          <td class="num">36 to 64%</td><td class="num r">5 to 11%</td>
+          <td><strong>Weak.</strong> Mostly the same bet in a different wrapper.</td></tr>
+        <tr><td><span class="sw" style="background:#e5544a"></span><span class="sw" style="background:#c22b2b"></span> &nbsp;0.8 to 1.0</td>
+          <td class="num">over 64%</td><td class="num r">under 5%</td>
+          <td><strong>Not a diversifier.</strong> Same risk, different label and fee.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">Colour changes at every 0.10. Green is 0.50 and below. Groups run fixed income,
+      equity, alternatives, then hedge candidates. Asset counts differ by window because some proxies
+      launched recently: managed futures is missing from the 10-year, 19-year and GFC matrices, and
+      anti-beta, merger arb, private credit and hedge funds are missing from the 19-year and GFC.
+      Risk-cut figures assume equal volatility.</p>
+  </div>
+</section>
+<!-- ============ FINDINGS ============ -->
+<section class="panel" id="p2">
+  <div class="card">
+    <h2>Findings</h2>
+
+    <div class="box key">
+      <div class="t">The main one</div>
+      <p style="margin-bottom:0">No single hedge works in both kinds of crisis. Treasuries protect a
+        portfolio in a fast deflationary crash and fail on inflation. Managed futures do the opposite.
+        Gold is never the best in either, and never fails in either.</p>
+    </div>
+
+    <h3>1. Hedges are regime specific</h3>
+    <p class="fine">Correlation to US large cap. Green is good, this is the one table where you want
+      negative numbers.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th class="num">19Y</th><th class="num">10Y</th>
+        <th class="num">GFC<br><span class="fine">slow crash</span></th>
+        <th class="num">COVID<br><span class="fine">fast crash</span></th>
+        <th class="num">2022<br><span class="fine">inflation</span></th><th>Read</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td><strong>Short Treasuries</strong><br><span class="fine">sample book holds @@C_SHORT_TSY@@</span></td>
+          <td class="num">&minus;0.09</td><td class="num">0.10</td><td class="num g">&minus;0.47</td>
+          <td class="num g">&minus;0.40</td><td class="num r">+0.27</td>
+          <td>Best deflation hedge available. Fails on inflation.</td></tr>
+        <tr><td>Treasuries 7 to 10 yr</td><td class="num">&minus;0.06</td><td class="num">0.18</td>
+          <td class="num g">&minus;0.42</td><td class="num g">&minus;0.56</td><td class="num r">+0.19</td>
+          <td>Same pattern, more duration.</td></tr>
+        <tr class="hi"><td><strong>Managed futures</strong><br><span class="fine">trend following</span></td>
+          <td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td>
+          <td class="num r">+0.60</td><td class="num g">&minus;0.39</td>
+          <td><strong>The mirror image.</strong> Hedged 2022 well, failed the COVID crash
+            badly.</td></tr>
+        <tr><td><strong>Anti-beta long/short</strong></td><td class="num">n/a</td>
+          <td class="num g">&minus;0.60</td><td class="num">n/a</td><td class="num">&minus;0.29</td>
+          <td class="num g">&minus;0.70</td>
+          <td>Most consistently negative of anything tested. Negative by construction, so it costs
+            carry.</td></tr>
+        <tr class="hi"><td><strong>Gold</strong></td>
+          <td class="num">0.08</td><td class="num">0.13</td><td class="num g">&minus;0.02</td>
+          <td class="num g">&minus;0.01</td><td class="num">+0.19</td>
+          <td>Never the best. Never fails. The only one that is boring in every regime.</td></tr>
+        <tr><td>TIPS</td><td class="num">0.36</td><td class="num r">0.54</td>
+          <td class="num g">&minus;0.19</td><td class="num g">&minus;0.09</td><td class="num">+0.28</td>
+          <td>Carries duration, so a poor equity diversifier. A direct inflation hedge
+            though.</td></tr>
+        <tr><td>Commodities</td><td class="num">0.46</td><td class="num">0.35</td><td class="num r">0.45</td>
+          <td class="num r">+0.75</td><td class="num">+0.17</td>
+          <td>Failed both crashes. Only worked in 2022.</td></tr>
+        <tr><td>US dollar</td><td class="num g">&minus;0.46</td><td class="num g">&minus;0.38</td>
+          <td class="num">&minus;0.20</td><td class="num r">+0.62</td><td class="num g">&minus;0.53</td>
+          <td>Strongly negative to equity, but a USD-based investor is already long the dollar.</td></tr>
+        <tr><td>Merger arbitrage</td><td class="num">n/a</td><td class="num">0.38</td>
+          <td class="num">n/a</td><td class="num r">+0.65</td><td class="num r">+0.66</td>
+          <td>Failed in both crises. Not a hedge.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>2. Managed futures was negative to every other proxy in 2022</h3>
+    <p class="fine">Correlation of managed futures to each sleeve, 2022 daily.</p>
+    <div id="barsDBMF"></div>
+    <ul style="margin-top:12px">
+      <li>In 2022 the managed futures proxy was negative to the bond, equity and alternatives proxies.</li>
+      <li>It was also negative to gold, so the two behave as complements, not substitutes.</li>
+    </ul>
+    <div class="box cau">
+      <div class="t">And then it failed the other test</div>
+      <p style="margin-bottom:0">In the COVID crash it was <strong>+0.60</strong> to equities. Trend
+        following needs a trend. 2022 was a slow grinding year, ideal for it. A one month crash gives
+        it no time to reposition. So this is a hedge for one specific regime, and it is one
+        observation, not a pattern.</p>
+    </div>
+
+    <h3>3. Every alternatives sleeve is still equity beta</h3>
+    <p class="fine">Correlation to US large cap, 10-year monthly.</p>
+    <div id="bars10"></div>
+    <ul style="margin-top:12px">
+      <li>Hedge funds 0.88, buyout 0.87, venture 0.86, real estate 0.78, infrastructure 0.72,
+        private credit 0.72.</li>
+      <li>Alternatives can earn their place on return and access grounds, but on these proxies they are not diversifiers.</li>
+    </ul>
+
+    <h3>4. Private credit hedges rates</h3>
+    <ul>
+      <li>The listed private credit proxy is negative to short and intermediate Treasuries, the only
+        negative duration readings in the alternatives block. BDC loan books are floating rate.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ HEDGE CANDIDATES ============ -->
+@@C_PORTFOLIO@@
+
+<section class="panel" id="p5">
+  <div class="card">
+    <h2>Notes</h2>
+
+    <div class="box cau">
+      <div class="t">Source</div>
+      <p style="margin-bottom:0">Every figure comes from one source, Portfolio Visualizer, and is
+        historical realised correlation on ETF total returns in USD. There are no forward-looking
+        capital market assumptions in this document. The alternatives are listed proxies.</p>
+    </div>
+
+    <h3>Which window to use</h3>
+    <ul>
+      <li><strong>10-year is the working view</strong>, and the default here. Standard institutional
+        horizon, covers 21 of the 22 sleeves. Read cells to one decimal, not two.</li>
+      <li><strong>19-year is the optimizer input</strong>, if a matrix is ever inverted. Adding
+        infrastructure and hedge funds took the sleeve count to 16, which needs about 160 monthly
+        observations. The 10-year has 120, the 19-year has 223.</li>
+      <li><strong>Crisis windows are scenarios</strong>, kept separate from the policy matrix.</li>
+      <li>The 1-year and 5-year matrices were removed. The 1-year was mathematically singular (12 observations, 22 assets) and reported emerging markets as more equity-correlated than US mid
+        cap. The 5-year was purely a description of the 2022 rate shock.</li>
+    </ul>
+    <p>Useful reassurance: estimation error shrinks as correlation rises. The alternatives findings
+      (0.72 to 0.88) sit in the precise part of the range, roughly plus or minus 0.05 to 0.09, and
+      they hold in the 19-year window too. The imprecision bites on the near-zero readings, where it
+      changes nothing. "Gold is somewhere between &minus;0.08 and +0.27" supports the same decision
+      as "gold is 0.13".</p>
+
+    <h3>Why listed proxies for the private sleeves</h3>
+    <ul>
+      <li>Private assets are valued by quarterly appraisal, with a lag. Smoothed lagged marks
+        mechanically suppress measured co-movement.</li>
+      <li>So a reported private correlation describes the measurement. A listed proxy describes the
+        economics: same businesses, same leverage, same discount rate, priced daily by a market that
+        cannot smooth.</li>
+      <li>For risk work the economics are what matter. The listed number is the honest one, and it is
+        higher.</li>
+    </ul>
+
+    <h3>Matrices and proxies</h3>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Matrix</th><th>Window</th><th>Freq</th><th class="num">Obs</th><th class="num">Assets</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>10 year</td><td>01 Aug 2016 to 31 Jul 2026</td><td>Monthly</td>
+          <td class="num">120</td><td class="num">21</td></tr>
+        <tr><td>19 year</td><td>01 Jan 2008 to 31 Jul 2026</td><td>Monthly</td><td class="num">223</td>
+          <td class="num">17</td></tr>
+        <tr><td>GFC</td><td>12 Dec 2007 to 31 Mar 2009</td><td>Daily</td><td class="num">~325</td>
+          <td class="num">17</td></tr>
+        <tr><td>COVID crash</td><td>19 Feb to 23 Mar 2020</td><td>Daily</td><td class="num">~24</td>
+          <td class="num">22</td></tr>
+        <tr><td>2022</td><td>Full year</td><td>Daily</td><td class="num">~251</td><td class="num">22</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Ticker</th><th>Fund</th><th>Stands in for</th><th>Limitation</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td><code>IGSB</code></td><td>iShares 1&ndash;5 Year IG Corporate</td>
+          <td>Larkfield Core Plus</td>
+          <td><strong>The most important approximation here.</strong> Core Plus adds high yield and emerging markets the index does not hold.</td></tr>
+        <tr><td><code>PSP</code></td><td>Invesco Global Listed Private Equity</td><td>PE buyout</td>
+          <td>Includes GP management companies, which LP interests do not.</td></tr>
+        <tr><td><code>IWO</code></td><td>iShares Russell 2000 Growth</td><td>Venture capital</td>
+          <td>Weakest proxy. Factor exposure only.</td></tr>
+        <tr><td><code>VNQ</code></td><td>Vanguard Real Estate</td><td>Private real estate</td>
+          <td>Daily priced and levered vs appraised land.</td></tr>
+        <tr><td><code>IGF</code></td><td>iShares Global Infrastructure</td><td>Infrastructure</td>
+          <td>Heavily non-US, so it tracks EAFE (0.85) more than US large cap (0.72).</td></tr>
+        <tr><td><code>BIZD</code></td><td>VanEck BDC Income</td><td>Private credit</td>
+          <td>Levered and equity-listed, so both credit and equity risk are amplified. No history
+            before 2013.</td></tr>
+        <tr><td><code>QAI</code></td><td>IQ Hedge Multi-Strategy</td><td>Hedge funds</td>
+          <td>A replication index built from liquid factors, so 0.88 is arguably a floor.</td></tr>
+        <tr><td><code>SPY IJH IJR EFA EEM</code></td><td>Equity index ETFs</td><td>Equity sleeves</td>
+          <td>SPY excludes the sample book's Berkshire position (@@C_BRK@@).</td></tr>
+        <tr><td><code>SHY IEF LQD GLD</code></td><td>Treasuries, IG corp, gold</td>
+          <td>T-bills, comparison, gold</td>
+          <td>SHY is 1&ndash;3 years, longer than bills, so true readings are nearer zero.</td></tr>
+        <tr class="hi"><td><code>DBMF</code></td><td>iMGP DBi Managed Futures</td><td>Managed futures</td>
+          <td>Launched May 2019, so no 10-year or GFC history. A replication approach, not a single
+            CTA. Manager dispersion in this space is very wide, so one proxy is thin evidence.</td></tr>
+        <tr class="hi"><td><code>BTAL</code></td><td>AGF US Market Neutral Anti-Beta</td><td>Anti-beta</td>
+          <td>Launched Sep 2011. Negatively correlated by construction, so the correlation is not a
+            discovery. The question is what the carry costs, which is not measured here.</td></tr>
+        <tr><td><code>TIP</code></td><td>iShares TIPS Bond</td><td>TIPS</td>
+          <td>Intermediate duration. VTIP would show a shorter, less rate-sensitive read.</td></tr>
+        <tr><td><code>DBC</code></td><td>Invesco DB Commodity Tracking</td><td>Commodities</td>
+          <td>Futures based, so roll yield matters and is not captured by correlation.</td></tr>
+        <tr><td><code>MNA</code></td><td>IQ Merger Arbitrage</td><td>Merger arbitrage</td>
+          <td>Index approach, not a skilled arbitrageur.</td></tr>
+        <tr><td><code>UUP</code></td><td>Invesco DB US Dollar Bullish</td><td>US dollar</td>
+          <td>Included for reference.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p class="fine">Correlations: Portfolio Visualizer, ETF total returns in USD. Source URL pattern:
+      <code>portfoliovisualizer.com/asset-correlations?s=y&amp;symbols=A+B+C&amp;timePeriod=2&amp;startDate=MM/DD/YYYY&amp;endDate=MM/DD/YYYY</code>,
+      where timePeriod 2 is monthly and 1 is daily. The GFC start shifted from 1 October to 12
+      December 2007 because of the infrastructure proxy's inception date.</p>
+  </div>
+</section>
+
+</div>
+<script>
+const TICK={"m10": ["IGSB", "LQD", "SHY", "IEF", "TIP", "SPY", "IJH", "IJR", "EFA", "EEM", "PSP", "IWO", "VNQ", "IGF", "BIZD", "QAI", "BTAL", "MNA", "DBC", "GLD", "UUP"], "y2022": ["IGSB", "LQD", "SHY", "IEF", "TIP", "SPY", "IJH", "IJR", "EFA", "EEM", "PSP", "IWO", "VNQ", "IGF", "BIZD", "QAI", "DBMF", "BTAL", "MNA", "DBC", "GLD", "UUP"], "covid": ["IGSB", "LQD", "SHY", "IEF", "TIP", "SPY", "IJH", "IJR", "EFA", "EEM", "PSP", "IWO", "VNQ", "IGF", "BIZD", "QAI", "DBMF", "BTAL", "MNA", "DBC", "GLD", "UUP"], "m19": ["IGSB", "LQD", "SHY", "IEF", "TIP", "SPY", "IJH", "IJR", "EFA", "EEM", "PSP", "IWO", "VNQ", "IGF", "DBC", "GLD", "UUP"], "gfc": ["IGSB", "LQD", "SHY", "IEF", "TIP", "SPY", "IJH", "IJR", "EFA", "EEM", "PSP", "IWO", "VNQ", "IGF", "DBC", "GLD", "UUP"]};
+const MAT={"m10": [[1.0, 0.9, 0.66, 0.66, 0.78, 0.56, 0.53, 0.49, 0.66, 0.58, 0.64, 0.51, 0.64, 0.65, 0.48, 0.69, -0.27, 0.49, 0.07, 0.4, -0.51], [0.9, 1.0, 0.62, 0.77, 0.83, 0.6, 0.55, 0.49, 0.67, 0.6, 0.64, 0.54, 0.69, 0.65, 0.41, 0.72, -0.3, 0.36, 0.04, 0.38, -0.54], [0.66, 0.62, 1.0, 0.85, 0.65, 0.1, 0.01, 0.0, 0.24, 0.21, 0.12, 0.05, 0.24, 0.16, -0.15, 0.24, 0.05, 0.05, -0.28, 0.4, -0.43], [0.66, 0.77, 0.85, 1.0, 0.79, 0.18, 0.09, 0.06, 0.29, 0.24, 0.18, 0.15, 0.39, 0.25, -0.09, 0.32, 0.02, 0.01, -0.31, 0.4, -0.44], [0.78, 0.83, 0.65, 0.79, 1.0, 0.54, 0.47, 0.41, 0.56, 0.46, 0.54, 0.45, 0.66, 0.55, 0.35, 0.6, -0.18, 0.33, 0.05, 0.44, -0.49], [0.56, 0.6, 0.1, 0.18, 0.54, 1.0, 0.9, 0.83, 0.83, 0.68, 0.87, 0.86, 0.78, 0.72, 0.72, 0.88, -0.6, 0.38, 0.35, 0.13, -0.38], [0.53, 0.55, 0.01, 0.09, 0.47, 0.9, 1.0, 0.96, 0.81, 0.65, 0.86, 0.93, 0.8, 0.77, 0.78, 0.85, -0.68, 0.43, 0.39, 0.07, -0.33], [0.49, 0.49, 0.0, 0.06, 0.41, 0.83, 0.96, 1.0, 0.75, 0.6, 0.81, 0.93, 0.76, 0.7, 0.76, 0.8, -0.71, 0.42, 0.39, -0.02, -0.3], [0.66, 0.67, 0.24, 0.29, 0.56, 0.83, 0.81, 0.75, 1.0, 0.81, 0.84, 0.72, 0.74, 0.85, 0.63, 0.88, -0.5, 0.39, 0.39, 0.3, -0.64], [0.58, 0.6, 0.21, 0.24, 0.46, 0.68, 0.65, 0.6, 0.81, 1.0, 0.65, 0.63, 0.57, 0.68, 0.46, 0.85, -0.53, 0.36, 0.33, 0.38, -0.6], [0.64, 0.64, 0.12, 0.18, 0.54, 0.87, 0.86, 0.81, 0.84, 0.65, 1.0, 0.81, 0.76, 0.75, 0.79, 0.82, -0.56, 0.44, 0.39, 0.12, -0.48], [0.51, 0.54, 0.05, 0.15, 0.45, 0.86, 0.93, 0.93, 0.72, 0.63, 0.81, 1.0, 0.72, 0.64, 0.69, 0.85, -0.74, 0.41, 0.28, 0.02, -0.31], [0.64, 0.69, 0.24, 0.39, 0.66, 0.78, 0.8, 0.76, 0.74, 0.57, 0.76, 0.72, 1.0, 0.8, 0.66, 0.76, -0.39, 0.44, 0.3, 0.22, -0.39], [0.65, 0.65, 0.16, 0.25, 0.55, 0.72, 0.77, 0.7, 0.85, 0.68, 0.75, 0.64, 0.8, 1.0, 0.69, 0.78, -0.37, 0.48, 0.44, 0.34, -0.52], [0.48, 0.41, -0.15, -0.09, 0.35, 0.72, 0.78, 0.76, 0.63, 0.46, 0.79, 0.69, 0.66, 0.69, 1.0, 0.64, -0.48, 0.48, 0.5, -0.09, -0.13], [0.69, 0.72, 0.24, 0.32, 0.6, 0.88, 0.85, 0.8, 0.88, 0.85, 0.82, 0.85, 0.76, 0.78, 0.64, 1.0, -0.61, 0.42, 0.35, 0.31, -0.52], [-0.27, -0.3, 0.05, 0.02, -0.18, -0.6, -0.68, -0.71, -0.5, -0.53, -0.56, -0.74, -0.39, -0.37, -0.48, -0.61, 1.0, -0.22, -0.23, 0.14, 0.17], [0.49, 0.36, 0.05, 0.01, 0.33, 0.38, 0.43, 0.42, 0.39, 0.36, 0.44, 0.41, 0.44, 0.48, 0.48, 0.42, -0.22, 1.0, 0.22, 0.15, -0.25], [0.07, 0.04, -0.28, -0.31, 0.05, 0.35, 0.39, 0.39, 0.39, 0.33, 0.39, 0.28, 0.3, 0.44, 0.5, 0.35, -0.23, 0.22, 1.0, 0.04, -0.17], [0.4, 0.38, 0.4, 0.4, 0.44, 0.13, 0.07, -0.02, 0.3, 0.38, 0.12, 0.02, 0.22, 0.34, -0.09, 0.31, 0.14, 0.15, 0.04, 1.0, -0.51], [-0.51, -0.54, -0.43, -0.44, -0.49, -0.38, -0.33, -0.3, -0.64, -0.6, -0.48, -0.31, -0.39, -0.52, -0.13, -0.52, 0.17, -0.25, -0.17, -0.51, 1.0]], "y2022": [[1.0, 0.9, 0.9, 0.86, 0.68, 0.47, 0.47, 0.48, 0.48, 0.37, 0.49, 0.46, 0.53, 0.5, 0.35, 0.61, -0.64, -0.43, 0.25, 0.11, 0.47, -0.49], [0.9, 1.0, 0.74, 0.87, 0.7, 0.47, 0.48, 0.48, 0.47, 0.36, 0.49, 0.47, 0.55, 0.5, 0.37, 0.59, -0.64, -0.43, 0.29, 0.07, 0.41, -0.46], [0.9, 0.74, 1.0, 0.86, 0.68, 0.27, 0.26, 0.28, 0.26, 0.18, 0.28, 0.26, 0.36, 0.32, 0.17, 0.42, -0.52, -0.25, 0.09, 0.11, 0.48, -0.39], [0.86, 0.87, 0.86, 1.0, 0.76, 0.19, 0.21, 0.22, 0.19, 0.11, 0.23, 0.2, 0.36, 0.28, 0.18, 0.35, -0.57, -0.21, 0.07, 0.06, 0.46, -0.34], [0.68, 0.7, 0.68, 0.76, 1.0, 0.28, 0.29, 0.31, 0.24, 0.12, 0.28, 0.26, 0.41, 0.39, 0.34, 0.38, -0.35, -0.21, 0.19, 0.33, 0.53, -0.31], [0.47, 0.47, 0.27, 0.19, 0.28, 1.0, 0.95, 0.92, 0.86, 0.71, 0.85, 0.91, 0.82, 0.82, 0.7, 0.85, -0.39, -0.7, 0.66, 0.17, 0.19, -0.53], [0.47, 0.48, 0.26, 0.21, 0.29, 0.95, 1.0, 0.98, 0.86, 0.72, 0.87, 0.95, 0.83, 0.81, 0.74, 0.85, -0.42, -0.73, 0.67, 0.17, 0.21, -0.54], [0.48, 0.48, 0.28, 0.22, 0.31, 0.92, 0.98, 1.0, 0.83, 0.7, 0.84, 0.94, 0.82, 0.8, 0.72, 0.84, -0.41, -0.71, 0.65, 0.19, 0.23, -0.53], [0.48, 0.47, 0.26, 0.19, 0.24, 0.86, 0.86, 0.83, 1.0, 0.82, 0.93, 0.8, 0.74, 0.85, 0.67, 0.87, -0.52, -0.66, 0.62, 0.19, 0.31, -0.76], [0.37, 0.36, 0.18, 0.11, 0.12, 0.71, 0.72, 0.7, 0.82, 1.0, 0.79, 0.73, 0.57, 0.67, 0.56, 0.83, -0.42, -0.67, 0.51, 0.17, 0.29, -0.6], [0.49, 0.49, 0.28, 0.23, 0.28, 0.85, 0.87, 0.84, 0.93, 0.79, 1.0, 0.84, 0.77, 0.79, 0.73, 0.86, -0.47, -0.74, 0.6, 0.17, 0.27, -0.67], [0.46, 0.47, 0.26, 0.2, 0.26, 0.91, 0.95, 0.94, 0.8, 0.73, 0.84, 1.0, 0.77, 0.72, 0.65, 0.84, -0.39, -0.81, 0.64, 0.14, 0.17, -0.48], [0.53, 0.55, 0.36, 0.36, 0.41, 0.82, 0.83, 0.82, 0.74, 0.57, 0.77, 0.77, 1.0, 0.79, 0.66, 0.75, -0.43, -0.52, 0.61, 0.14, 0.29, -0.51], [0.5, 0.5, 0.32, 0.28, 0.39, 0.82, 0.81, 0.8, 0.85, 0.67, 0.79, 0.72, 0.79, 1.0, 0.69, 0.81, -0.44, -0.49, 0.59, 0.31, 0.37, -0.65], [0.35, 0.37, 0.17, 0.18, 0.34, 0.7, 0.74, 0.72, 0.67, 0.56, 0.73, 0.65, 0.66, 0.69, 1.0, 0.65, -0.29, -0.53, 0.54, 0.25, 0.24, -0.44], [0.61, 0.59, 0.42, 0.35, 0.38, 0.85, 0.85, 0.84, 0.87, 0.83, 0.86, 0.84, 0.75, 0.81, 0.65, 1.0, -0.53, -0.71, 0.6, 0.23, 0.4, -0.66], [-0.64, -0.64, -0.52, -0.57, -0.35, -0.39, -0.42, -0.41, -0.52, -0.42, -0.47, -0.39, -0.43, -0.44, -0.29, -0.53, 1.0, 0.37, -0.26, 0.16, -0.3, 0.64], [-0.43, -0.43, -0.25, -0.21, -0.21, -0.7, -0.73, -0.71, -0.66, -0.67, -0.74, -0.81, -0.52, -0.49, -0.53, -0.71, 0.37, 1.0, -0.47, -0.08, -0.17, 0.44], [0.25, 0.29, 0.09, 0.07, 0.19, 0.66, 0.67, 0.65, 0.62, 0.51, 0.6, 0.64, 0.61, 0.59, 0.54, 0.6, -0.26, -0.47, 1.0, 0.1, 0.16, -0.39], [0.11, 0.07, 0.11, 0.06, 0.33, 0.17, 0.17, 0.19, 0.19, 0.17, 0.17, 0.14, 0.14, 0.31, 0.25, 0.23, 0.16, -0.08, 0.1, 1.0, 0.5, -0.22], [0.47, 0.41, 0.48, 0.46, 0.53, 0.19, 0.21, 0.23, 0.31, 0.29, 0.27, 0.17, 0.29, 0.37, 0.24, 0.4, -0.3, -0.17, 0.16, 0.5, 1.0, -0.52], [-0.49, -0.46, -0.39, -0.34, -0.31, -0.53, -0.54, -0.53, -0.76, -0.6, -0.67, -0.48, -0.51, -0.65, -0.44, -0.66, 0.64, 0.44, -0.39, -0.22, -0.52, 1.0]], "covid": [[1.0, 0.79, 0.16, 0.19, 0.36, 0.26, 0.28, 0.32, 0.37, 0.42, 0.26, 0.34, 0.33, 0.37, -0.15, 0.59, 0.24, -0.11, 0.37, 0.29, 0.64, -0.13], [0.79, 1.0, 0.33, 0.43, 0.52, 0.24, 0.23, 0.32, 0.33, 0.3, 0.38, 0.31, 0.25, 0.29, 0.06, 0.53, 0.53, -0.27, 0.12, 0.31, 0.45, -0.14], [0.16, 0.33, 1.0, 0.76, 0.49, -0.4, -0.3, -0.29, -0.29, -0.27, -0.13, -0.25, -0.27, -0.29, 0.08, -0.18, -0.04, 0.28, -0.22, -0.4, 0.19, -0.41], [0.19, 0.43, 0.76, 1.0, 0.68, -0.56, -0.46, -0.41, -0.43, -0.43, -0.18, -0.4, -0.5, -0.44, 0.01, -0.22, 0.13, 0.06, -0.26, -0.31, 0.25, -0.68], [0.36, 0.52, 0.49, 0.68, 1.0, -0.09, 0.05, 0.09, 0.08, 0.06, 0.23, 0.15, -0.02, 0.07, 0.26, 0.18, 0.46, -0.26, 0.1, 0.25, 0.29, -0.08], [0.26, 0.24, -0.4, -0.56, -0.09, 1.0, 0.96, 0.96, 0.96, 0.93, 0.84, 0.94, 0.95, 0.95, 0.5, 0.86, 0.6, -0.29, 0.65, 0.75, -0.01, 0.62], [0.28, 0.23, -0.3, -0.46, 0.05, 0.96, 1.0, 0.99, 0.96, 0.95, 0.89, 0.98, 0.97, 0.95, 0.63, 0.86, 0.56, -0.28, 0.79, 0.77, 0.06, 0.62], [0.32, 0.32, -0.29, -0.41, 0.09, 0.96, 0.99, 1.0, 0.97, 0.94, 0.91, 0.99, 0.94, 0.96, 0.62, 0.88, 0.63, -0.35, 0.78, 0.8, 0.11, 0.58], [0.37, 0.33, -0.29, -0.43, 0.08, 0.96, 0.96, 0.97, 1.0, 0.97, 0.88, 0.97, 0.93, 0.97, 0.53, 0.92, 0.64, -0.37, 0.76, 0.78, 0.14, 0.56], [0.42, 0.3, -0.27, -0.43, 0.06, 0.93, 0.95, 0.94, 0.97, 1.0, 0.85, 0.93, 0.93, 0.95, 0.51, 0.93, 0.53, -0.28, 0.82, 0.74, 0.12, 0.55], [0.26, 0.38, -0.13, -0.18, 0.23, 0.84, 0.89, 0.91, 0.88, 0.85, 1.0, 0.9, 0.84, 0.85, 0.82, 0.84, 0.75, -0.34, 0.71, 0.83, 0.06, 0.41], [0.34, 0.31, -0.25, -0.4, 0.15, 0.94, 0.98, 0.99, 0.97, 0.93, 0.9, 1.0, 0.92, 0.94, 0.62, 0.85, 0.64, -0.37, 0.78, 0.82, 0.14, 0.59], [0.33, 0.25, -0.27, -0.5, -0.02, 0.95, 0.97, 0.94, 0.93, 0.93, 0.84, 0.92, 1.0, 0.95, 0.58, 0.87, 0.5, -0.12, 0.71, 0.73, 0.1, 0.6], [0.37, 0.29, -0.29, -0.44, 0.07, 0.95, 0.95, 0.96, 0.97, 0.95, 0.85, 0.94, 0.95, 1.0, 0.53, 0.93, 0.6, -0.22, 0.74, 0.74, 0.17, 0.51], [-0.15, 0.06, 0.08, 0.01, 0.26, 0.5, 0.63, 0.62, 0.53, 0.51, 0.82, 0.62, 0.58, 0.53, 1.0, 0.44, 0.54, -0.08, 0.53, 0.59, -0.08, 0.25], [0.59, 0.53, -0.18, -0.22, 0.18, 0.86, 0.86, 0.88, 0.92, 0.93, 0.84, 0.85, 0.87, 0.93, 0.44, 1.0, 0.64, -0.27, 0.71, 0.71, 0.25, 0.33], [0.24, 0.53, -0.04, 0.13, 0.46, 0.6, 0.56, 0.63, 0.64, 0.53, 0.75, 0.64, 0.5, 0.6, 0.54, 0.64, 1.0, -0.42, 0.31, 0.68, 0.19, 0.2], [-0.11, -0.27, 0.28, 0.06, -0.26, -0.29, -0.28, -0.35, -0.37, -0.28, -0.34, -0.37, -0.12, -0.22, -0.08, -0.27, -0.42, 1.0, -0.25, -0.52, 0.2, -0.35], [0.37, 0.12, -0.22, -0.26, 0.1, 0.65, 0.79, 0.78, 0.76, 0.82, 0.71, 0.78, 0.71, 0.74, 0.53, 0.71, 0.31, -0.25, 1.0, 0.63, 0.25, 0.31], [0.29, 0.31, -0.4, -0.31, 0.25, 0.75, 0.77, 0.8, 0.78, 0.74, 0.83, 0.82, 0.73, 0.74, 0.59, 0.71, 0.68, -0.52, 0.63, 1.0, 0.17, 0.48], [0.64, 0.45, 0.19, 0.25, 0.29, -0.01, 0.06, 0.11, 0.14, 0.12, 0.06, 0.14, 0.1, 0.17, -0.08, 0.25, 0.19, 0.2, 0.25, 0.17, 1.0, -0.36], [-0.13, -0.14, -0.41, -0.68, -0.08, 0.62, 0.62, 0.58, 0.56, 0.55, 0.41, 0.59, 0.6, 0.51, 0.25, 0.33, 0.2, -0.35, 0.31, 0.48, -0.36, 1.0]], "m19": [[1.0, 0.85, 0.49, 0.46, 0.62, 0.45, 0.44, 0.4, 0.52, 0.48, 0.46, 0.41, 0.46, 0.54, 0.17, 0.32, -0.45], [0.85, 1.0, 0.45, 0.64, 0.72, 0.46, 0.43, 0.38, 0.52, 0.48, 0.44, 0.4, 0.54, 0.57, 0.08, 0.3, -0.44], [0.49, 0.45, 1.0, 0.77, 0.48, -0.09, -0.14, -0.13, 0.0, -0.02, -0.07, -0.14, 0.04, 0.0, -0.23, 0.35, -0.24], [0.46, 0.64, 0.77, 1.0, 0.69, -0.06, -0.09, -0.12, 0.01, -0.01, -0.08, -0.1, 0.15, 0.07, -0.29, 0.36, -0.2], [0.62, 0.72, 0.48, 0.69, 1.0, 0.36, 0.34, 0.27, 0.4, 0.41, 0.37, 0.3, 0.47, 0.47, 0.21, 0.48, -0.45], [0.45, 0.46, -0.09, -0.06, 0.36, 1.0, 0.92, 0.87, 0.87, 0.76, 0.88, 0.89, 0.74, 0.79, 0.46, 0.08, -0.46], [0.44, 0.43, -0.14, -0.09, 0.34, 0.92, 1.0, 0.96, 0.83, 0.75, 0.87, 0.94, 0.77, 0.79, 0.47, 0.08, -0.42], [0.4, 0.38, -0.13, -0.12, 0.27, 0.87, 0.96, 1.0, 0.77, 0.69, 0.84, 0.95, 0.75, 0.72, 0.43, 0.0, -0.38], [0.52, 0.52, 0.0, 0.01, 0.4, 0.87, 0.83, 0.77, 1.0, 0.86, 0.85, 0.76, 0.73, 0.9, 0.51, 0.19, -0.68], [0.48, 0.48, -0.02, -0.01, 0.41, 0.76, 0.75, 0.69, 0.86, 1.0, 0.75, 0.71, 0.63, 0.79, 0.52, 0.29, -0.65], [0.46, 0.44, -0.07, -0.08, 0.37, 0.88, 0.87, 0.84, 0.85, 0.75, 1.0, 0.83, 0.78, 0.78, 0.47, 0.07, -0.52], [0.41, 0.4, -0.14, -0.1, 0.3, 0.89, 0.94, 0.95, 0.76, 0.71, 0.83, 1.0, 0.7, 0.69, 0.39, 0.03, -0.38], [0.46, 0.54, 0.04, 0.15, 0.47, 0.74, 0.77, 0.75, 0.73, 0.63, 0.78, 0.7, 1.0, 0.75, 0.32, 0.13, -0.42], [0.54, 0.57, 0.0, 0.07, 0.47, 0.79, 0.79, 0.72, 0.9, 0.79, 0.78, 0.69, 0.75, 1.0, 0.52, 0.24, -0.64], [0.17, 0.08, -0.23, -0.29, 0.21, 0.46, 0.47, 0.43, 0.51, 0.52, 0.47, 0.39, 0.32, 0.52, 1.0, 0.27, -0.47], [0.32, 0.3, 0.35, 0.36, 0.48, 0.08, 0.08, 0.0, 0.19, 0.29, 0.07, 0.03, 0.13, 0.24, 0.27, 1.0, -0.45], [-0.45, -0.44, -0.24, -0.2, -0.45, -0.46, -0.42, -0.38, -0.68, -0.65, -0.52, -0.38, -0.42, -0.64, -0.47, -0.45, 1.0]], "gfc": [[1.0, 0.44, -0.01, 0.11, 0.23, 0.14, 0.11, 0.02, 0.19, 0.15, 0.14, 0.1, 0.02, 0.23, 0.13, 0.1, -0.02], [0.44, 1.0, -0.05, 0.13, 0.22, 0.26, 0.2, 0.15, 0.33, 0.23, 0.17, 0.19, 0.07, 0.35, 0.2, -0.08, -0.05], [-0.01, -0.05, 1.0, 0.76, 0.52, -0.47, -0.44, -0.43, -0.44, -0.46, -0.4, -0.44, -0.36, -0.43, -0.23, 0.14, -0.12], [0.11, 0.13, 0.76, 1.0, 0.69, -0.42, -0.42, -0.41, -0.38, -0.44, -0.37, -0.42, -0.35, -0.36, -0.26, 0.11, -0.13], [0.23, 0.22, 0.52, 0.69, 1.0, -0.19, -0.19, -0.2, -0.15, -0.23, -0.17, -0.2, -0.25, -0.11, -0.02, 0.16, -0.25], [0.14, 0.26, -0.47, -0.42, -0.19, 1.0, 0.96, 0.91, 0.94, 0.91, 0.85, 0.92, 0.81, 0.85, 0.45, -0.02, -0.2], [0.11, 0.2, -0.44, -0.42, -0.19, 0.96, 1.0, 0.97, 0.9, 0.88, 0.88, 0.97, 0.86, 0.81, 0.45, 0.01, -0.2], [0.02, 0.15, -0.43, -0.41, -0.2, 0.91, 0.97, 1.0, 0.84, 0.82, 0.88, 0.97, 0.89, 0.73, 0.37, -0.04, -0.17], [0.19, 0.33, -0.44, -0.38, -0.15, 0.94, 0.9, 0.84, 1.0, 0.93, 0.78, 0.86, 0.74, 0.9, 0.49, 0.08, -0.35], [0.15, 0.23, -0.46, -0.44, -0.23, 0.91, 0.88, 0.82, 0.93, 1.0, 0.74, 0.85, 0.73, 0.8, 0.47, 0.09, -0.23], [0.14, 0.17, -0.4, -0.37, -0.17, 0.85, 0.88, 0.88, 0.78, 0.74, 1.0, 0.87, 0.81, 0.72, 0.39, -0.05, -0.18], [0.1, 0.19, -0.44, -0.42, -0.2, 0.92, 0.97, 0.97, 0.86, 0.85, 0.87, 1.0, 0.84, 0.76, 0.4, -0.02, -0.16], [0.02, 0.07, -0.36, -0.35, -0.25, 0.81, 0.86, 0.89, 0.74, 0.73, 0.81, 0.84, 1.0, 0.62, 0.27, -0.05, -0.17], [0.23, 0.35, -0.43, -0.36, -0.11, 0.85, 0.81, 0.73, 0.9, 0.8, 0.72, 0.76, 0.62, 1.0, 0.6, 0.13, -0.33], [0.13, 0.2, -0.23, -0.26, -0.02, 0.45, 0.45, 0.37, 0.49, 0.47, 0.39, 0.4, 0.27, 0.6, 1.0, 0.41, -0.41], [0.1, -0.08, 0.14, 0.11, 0.16, -0.02, 0.01, -0.04, 0.08, 0.09, -0.05, -0.02, -0.05, 0.13, 0.41, 1.0, -0.49], [-0.02, -0.05, -0.12, -0.13, -0.25, -0.2, -0.2, -0.17, -0.35, -0.23, -0.18, -0.16, -0.17, -0.33, -0.41, -0.49, 1.0]]};
+
+const META = {
+  IGSB:{lab:"Short Dur",   grp:"FIXED INCOME", full:"Short IG corporate"},
+  LQD:{lab:"IG Corp",    grp:"FIXED INCOME", full:"IG corporate, longer duration"},
+  SHY:{lab:"T-Bills",    grp:"FIXED INCOME", full:"Short Treasuries, proxy for T-bills"},
+  IEF:{lab:"Treas 7y", grp:"FIXED INCOME", full:"Intermediate Treasuries"},
+  TIP:{lab:"TIPS",       grp:"FIXED INCOME", full:"TIPS, inflation linked Treasuries"},
+  SPY:{lab:"US Large",   grp:"EQUITY", full:"US Large Cap equity"},
+  IJH:{lab:"US Mid",     grp:"EQUITY", full:"US Mid Cap equity"},
+  IJR:{lab:"US Small",   grp:"EQUITY", full:"US Small Cap equity"},
+  EFA:{lab:"Intl Dev",   grp:"EQUITY", full:"International developed equity"},
+  EEM:{lab:"EM",         grp:"EQUITY", full:"Emerging market equity"},
+  PSP:{lab:"PE Buyout",  grp:"ALTS",   full:"Private equity buyout"},
+  IWO:{lab:"VC",         grp:"ALTS",   full:"Venture capital"},
+  VNQ:{lab:"Real Est",grp:"ALTS",   full:"Private real estate"},
+  IGF:{lab:"Infra",      grp:"ALTS",   full:"Infrastructure"},
+  BIZD:{lab:"Pvt Cred",grp:"ALTS",  full:"Private credit"},
+  QAI:{lab:"Hedge Fd", grp:"ALTS",   full:"Hedge funds"},
+  DBMF:{lab:"Mgd Fut",grp:"HEDGES",full:"Managed futures, trend following"},
+  BTAL:{lab:"Anti-Beta", grp:"HEDGES", full:"Anti-beta long/short"},
+  MNA:{lab:"Merger", grp:"HEDGES", full:"Merger arbitrage"},
+  DBC:{lab:"Commod",grp:"HEDGES", full:"Broad commodities"},
+  GLD:{lab:"Gold",       grp:"HEDGES", full:"Gold"},
+  UUP:{lab:"USD",  grp:"HEDGES", full:"US dollar index"}
+};
+const MATS = [
+  {k:"m10",   lab:"10 year", sub:"Aug 2016 to Jul 2026 \u00b7 monthly \u00b7 120 obs \u00b7 21 assets"},
+  {k:"m19",   lab:"19 year", sub:"Jan 2008 to Jul 2026 \u00b7 monthly \u00b7 223 obs \u00b7 17 assets"},
+  {k:"gfc",   lab:"GFC",     sub:"Dec 2007 to Mar 2009 \u00b7 daily \u00b7 ~325 obs \u00b7 17 assets"},
+  {k:"covid", lab:"COVID",   sub:"19 Feb to 23 Mar 2020 \u00b7 daily \u00b7 only ~24 obs \u00b7 22 assets"},
+  {k:"y2022", lab:"2022",    sub:"full year \u00b7 daily \u00b7 ~251 obs \u00b7 22 assets"}
+];
+// banded scale: colour changes every 0.10, green through 0.50, strictly darkening
+const BANDS = [
+  {max:0.00, c:"#14713f", lab:"< 0"},
+  {max:0.10, c:"#e6f7ea", lab:"0.0"},
+  {max:0.20, c:"#c2ecd0", lab:"0.1"},
+  {max:0.30, c:"#9adfb4", lab:"0.2"},
+  {max:0.40, c:"#72d09a", lab:"0.3"},
+  {max:0.50, c:"#45bf80", lab:"0.4"},
+  {max:0.60, c:"#ffd45e", lab:"0.5"},
+  {max:0.70, c:"#fbab52", lab:"0.6"},
+  {max:0.80, c:"#f5814e", lab:"0.7"},
+  {max:0.90, c:"#e5544a", lab:"0.8"},
+  {max:9.99, c:"#c22b2b", lab:"0.9"}
+];
+const WHITE_INK = new Set(["#14713f","#c22b2b"]);
+function band(r){ for (const b of BANDS) if (r < b.max) return b; return BANDS[BANDS.length-1]; }
+const fmt = r => Math.abs(r)<0.005 ? "0.00" : (r<0?"−":"")+Math.abs(r).toFixed(2);
+
+let CUR = "m10";
+
+function drawSel(){
+  const c = document.getElementById("mSel");
+  let h = '<div class="seg">';
+  MATS.forEach(m=>{ h += '<button data-k="'+m.k+'" aria-pressed="'+(m.k===CUR)+'">'+m.lab+'</button>'; });
+  h += '</div><span class="fine" id="mSub"></span>';
+  c.innerHTML = h;
+  c.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{CUR=b.dataset.k;drawSel();drawHm();}));
+  document.getElementById("mSub").textContent = MATS.find(x=>x.k===CUR).sub;
+}
+
+function drawHm(){
+  const M = MAT[CUR], T = TICK[CUR];
+  let h = '<table class="hm"><thead><tr><th></th><th></th>';
+  T.forEach(t=>{ h += '<th class="ch">'+META[t].lab+'</th>'; });
+  h += '</tr></thead><tbody>';
+  let prev = null;
+  T.forEach((rt,i)=>{
+    const g = META[rt].grp;
+    h += '<tr><td class="grp">'+(g!==prev?g:'')+'</td><th class="rh">'+META[rt].lab+'</th>';
+    prev = g;
+    T.forEach((ct,j)=>{
+      const v = M[i][j];
+      if (i===j){ h += '<td class="cell diag" data-i="'+i+'" data-j="'+j+'">—</td>'; }
+      else { const b = band(v);
+        h += '<td class="cell" data-i="'+i+'" data-j="'+j+'" style="background:'+b.c+
+             ';color:'+(WHITE_INK.has(b.c)?"#fff":"#0b0b0b")+'">'+fmt(v)+'</td>'; }
+    });
+    h += '</tr>';
+  });
+  document.getElementById("hm").innerHTML = h + '</tbody></table>';
+
+  document.getElementById("keyStrip").innerHTML = BANDS.map(b=>
+    '<div style="background:'+b.c+';color:'+(WHITE_INK.has(b.c)?"#fff":"#0b0b0b")+'">'+b.lab+'</div>'
+  ).join("");
+
+  const ro = document.getElementById("ro");
+  document.querySelectorAll("#hm .cell").forEach(cell=>{
+    cell.addEventListener("mouseenter", ()=>{
+      const i=+cell.dataset.i, j=+cell.dataset.j;
+      document.querySelectorAll("#hm .cell").forEach(x=>{
+        const xi=+x.dataset.i, xj=+x.dataset.j;
+        x.classList.toggle("hl",(xi===i&&xj<=j)||(xj===j&&xi<=i));
+      });
+      if (i===j){ ro.innerHTML='<b>'+META[T[i]].lab+'</b> against itself.'; return; }
+      const v = M[i][j];
+      const bt = TICK.m10;
+      let extra = "";
+      if (CUR!=="m10" && bt.includes(T[i]) && bt.includes(T[j])){
+        const base = MAT.m10[bt.indexOf(T[i])][bt.indexOf(T[j])];
+        const d = v-base;
+        extra = ' &nbsp;·&nbsp; 10-year baseline <b>'+fmt(base)+'</b>, difference <b>'+
+                (d>=0?"+":"−")+Math.abs(d).toFixed(2)+'</b>';
+      }
+      const shared = Math.round(v*v*100);
+      const cut = Math.round((1-Math.sqrt((1+Math.max(v,-0.99))/2))*100);
+      const read = v<0 ? "true hedge" : v<0.20 ? "genuine diversifier" : v<0.40 ? "useful" :
+                   v<0.60 ? "partial, helps but does not protect" :
+                   v<0.80 ? "weak, mostly the same bet" : "not a diversifier";
+      ro.innerHTML = '<b>'+META[T[i]].full+'</b> vs <b>'+META[T[j]].full+'</b><br>r = <b>'+
+                     fmt(v)+'</b>, '+read+'. Shares <b>'+shared+'%</b> of its variance; a 50/50 blend '+
+                     'would cut risk by about <b>'+cut+'%</b>.'+extra;
+    });
+  });
+  document.getElementById("hm").addEventListener("mouseleave", ()=>{
+    document.querySelectorAll("#hm .cell").forEach(x=>x.classList.remove("hl"));
+    ro.textContent = "Hover a cell to read the pair.";
+  });
+}
+
+function bar(lab, v){
+  const b = band(v), half = Math.abs(v)/2*100, left = v<0 ? (50-half) : 50;
+  return '<div class="brow"><div class="blab">'+lab+'</div>'+
+    '<div class="btrack"><div class="bzero"></div><div class="bfill" style="left:'+left.toFixed(2)+
+    '%;width:'+half.toFixed(2)+'%;background:'+b.c+'"></div></div>'+
+    '<div class="bval" style="color:'+(v<0?"#0a6b3d":"var(--ink2)")+'">'+fmt(v)+'</div></div>';
+}
+
+function drawBars(){
+  const T = TICK.m10, M = MAT.m10, si = T.indexOf("SPY");
+  const order = T.filter(t=>t!=="SPY").sort((a,b)=>M[si][T.indexOf(b)]-M[si][T.indexOf(a)]);
+  document.getElementById("bars10").innerHTML =
+    order.map(t=>bar(META[t].lab, M[si][T.indexOf(t)])).join("");
+
+  const T2 = TICK.y2022, M2 = MAT.y2022, di = T2.indexOf("DBMF");
+  const o2 = T2.filter(t=>t!=="DBMF").sort((a,b)=>M2[di][T2.indexOf(b)]-M2[di][T2.indexOf(a)]);
+  document.getElementById("barsDBMF").innerHTML =
+    o2.map(t=>bar(META[t].lab, M2[di][T2.indexOf(t)])).join("");
+
+}
+
+(function(){
+  const tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(t=>t.addEventListener("click",()=>{
+    document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===t.dataset.p));
+    tabs.forEach(x=>x.setAttribute("aria-selected",String(x===t)));
+    window.scrollTo({top:0,behavior:"instant"});
+  }));
+  drawSel(); drawHm(); drawBars();
+})();
+</script>
+</body>
+</html>

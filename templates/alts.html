@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alternatives — Master Dashboard (DEMO — Synthetic Data)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.1/plotly.min.js"></script>
+<style>
+:root{
+  --bg:#f5f7fa;--card:#fff;--ink:#12313b;--ink2:#4a5f68;--muted:#7c8a90;--line:#e3e9ec;
+  --teal:#1f6f6b;--teal2:#3a9b8f;--green:#4c9a6a;--amber:#c98a1a;--red:#c0533f;--blue:#3d6fa3;--purple:#7a5aa5;
+  --pe:#1f6f6b;--re:#c98a1a;--cr:#7a5aa5;--chip:#eef3f4;
+  --shadow:0 1px 3px rgba(20,50,60,.06),0 6px 18px rgba(20,50,60,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:36px 34px 72px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border-bottom:2px solid var(--teal);padding-bottom:16px}
+.brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:700}
+h1{font-size:25px;margin:6px 0 2px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px}
+.asof{text-align:right;font-size:12px;color:var(--muted)}
+.asof b{color:var(--ink);font-size:15px}
+.tabs{display:flex;gap:2px;margin-top:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabbtn{background:none;border:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:10px 15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabbtn:hover{color:var(--ink2)}
+.tabbtn.active{color:var(--teal);border-bottom-color:var(--teal)}
+.tabpane{display:none}.tabpane.active{display:block}
+.note{background:#eef4fb;border:1px solid #c6dbef;color:#2c5273;border-radius:10px;padding:12px 14px;font-size:12.5px;margin:16px 0 4px}
+.note.amber{background:#fbf6e9;border-color:#ecd9a6;color:#7a5c14}
+section{margin-top:24px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);border-left:3px solid var(--teal2);padding-left:10px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);border-top:3px solid var(--teal2)}
+.kpi .v{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3}
+.statstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.statstrip .s{padding:16px 18px;border-right:1px solid var(--line)}
+.statstrip .s:last-child{border-right:none}
+.statstrip .s .v{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.statstrip .s .l{font-size:10.5px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:920px){.statstrip{grid-template-columns:repeat(3,1fr)}}
+.grid-top{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+.rcol{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:14.5px}
+.card .cap{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.chartbox{position:relative;height:300px}
+.chartbox.sm{height:214px}
+.chartbox.tall{height:460px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.chip-btn{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow)}
+.chip-btn .cd{width:11px;height:11px;border-radius:3px;display:inline-block}
+.chip-btn.off{opacity:.45}
+.chip-btn.off .cd{filter:grayscale(1)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:11px 16px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{position:sticky;top:0;background:#f4f7f8;z-index:1}
+th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tbody tr{transition:background .08s}
+tbody tr:hover{background:#f2f7f7}
+tbody tr.zeb{background:#fbfcfd}
+tbody tr.zeb:hover{background:#f2f7f7}
+.subtot td{font-weight:700;background:#f2f6f7;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.grand td{font-weight:700;background:#eaf1f1;border-top:2px solid var(--teal2)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+.t-pe{background:#dfeceb;color:#1a5a56}.t-re{background:#f7ecd2;color:#8a640f}.t-cr{background:#ece4f2;color:#5a3f7a}.t-inf{background:#dde8f5;color:#1d4a7a}.t-hf{background:#e3f1e6;color:#2f6b45}
+.clsrow td{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);background:#f7fafb;padding-top:11px}
+.cobadge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#e0eaf4;color:#2c5273;text-transform:uppercase}
+.fundbadge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#ece4f2;color:#5a3f7a;text-transform:uppercase}
+.compbadge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#e2f0e7;color:#2f7a4e;text-transform:uppercase}
+.propbadge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#f7ecd2;color:#8a640f;text-transform:uppercase}
+.conc{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#f8e4df;color:#a53d29;text-transform:uppercase}
+.fresh{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.fresh .fdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.fresh.g{background:#e2f0e7;color:#2f7a4e}.fresh.g .fdot{background:#3aa35f}
+.fresh.a{background:#f7ecd2;color:#8a640f}.fresh.a .fdot{background:#d89a1e}
+.fresh.r{background:#f8e4df;color:#a53d29}.fresh.r .fdot{background:#c0533f}
+.betcard{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.betcard:last-child{border:none}
+.betcard .rank{font-weight:700;color:var(--muted);min-width:18px;font-size:12px}
+.betcard .bn{font-weight:600;font-size:12.5px}
+.betcard .bmeta{font-size:10.5px;color:var(--muted)}
+.betcard .bv{margin-left:auto;text-align:right;white-space:nowrap}
+.betcard .bv b{font-size:13.5px}
+.toggle{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 15px;cursor:pointer;box-shadow:var(--shadow)}
+.toggle:hover{border-color:var(--teal2);color:var(--teal)}
+.toggle.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.prow{cursor:pointer}
+.prow .fn{font-weight:600}
+.caret{color:var(--muted);font-size:10px}
+.drow>td{background:#f7fafb;padding:0}
+.drow .inner{padding:12px 14px}
+.mini{font-size:11.5px;color:var(--ink2);margin:0 0 8px}
+.hnote{font-size:10.5px;color:var(--muted);margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
+@media(max-width:920px){.kpis{grid-template-columns:repeat(3,1fr)}.grid-top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div style="background:#fff8e6;border:1px solid #e6c980;color:#8a5f00;font-size:12px;padding:7px 12px;border-radius:6px;margin-bottom:12px;font-weight:600">Synthetic demo file — invented managers, funds, companies and properties; figures generated for a $10.0B sample portfolio.</div>
+<header class="top">
+  <div>
+    <div class="brand">Example Foundation <span style="background:#b7791f;color:#fff;padding:2px 7px;border-radius:4px;font-size:10px;letter-spacing:0.6px">DEMO DATA</span></div>
+    <h1>Alternatives — Master Dashboard</h1>
+    <div class="sub">Whole alts sleeve · exposure, performance & look-through</div>
+  </div>
+  <div class="asof">NAV as of<br><b>September 30, 2026</b><br>5 sub-asset classes</div>
+</header>
+
+<nav class="tabs">
+  <button class="tabbtn active" data-tab="overview">Overview</button>
+  <button class="tabbtn" data-tab="pe">Private Equity</button>
+  <button class="tabbtn" data-tab="re">Real Estate</button>
+  <button class="tabbtn" data-tab="cr">Private Credit</button>
+  <button class="tabbtn" data-tab="inf">Infrastructure</button>
+  <button class="tabbtn" data-tab="hf">Hedge Funds</button>
+  <button class="tabbtn" data-tab="sector">Sector</button>
+  <button class="tabbtn" data-tab="geo">Geography</button>
+</nav>
+
+<!-- ===================== OVERVIEW ===================== -->
+<div id="tab-overview" class="tabpane active">
+  <div class="note">
+    <b>Performance basis.</b> DPI, RVPI and TVPI are computed from each position's called capital, distributions and current NAV. IRR needs dated cash flows, so it isn't shown. Data freshness dot: <span class="fresh g"><span class="fdot"></span>&le;45d</span> <span class="fresh a"><span class="fdot"></span>46&ndash;120d</span> <span class="fresh r"><span class="fdot"></span>&gt;120d</span>. NAVs are 9/30/26 marks (hedge funds 10/31/26); look-through holdings are from the Q3 2026 reports.
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin:14px 0 0;flex-wrap:wrap">
+    <button id="exMgr" class="toggle">Exclude Ashford (ex-Ashford view)</button>
+    <span id="exMgrNote" class="cap" style="margin:0;font-size:11px;color:var(--muted)"></span>
+  </div>
+
+  <section>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kCommit">–</div><div class="l">Committed</div></div>
+      <div class="kpi"><div class="v" id="kNav">–</div><div class="l">NAV / market value</div></div>
+      <div class="kpi"><div class="v" id="kCalled">–</div><div class="l">Called</div></div>
+      <div class="kpi"><div class="v" id="kUnf">–</div><div class="l">Unfunded</div></div>
+      <div class="kpi"><div class="v" id="kTvpi">–</div><div class="l">Blended TVPI / DPI</div></div>
+      <div class="kpi"><div class="v" id="kConc">–</div><div class="l">Concentration bets (&gt;5% NAV)</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Largest exposures &amp; allocation</h2>
+    <div class="grid-top">
+      <div class="card">
+        <h3>Largest single-name exposures (look-through)</h3>
+        <div class="cap">Fund portfolio companies, properties, infrastructure assets and loans + direct co-invests, aggregated by name. Excludes the diversified funds themselves. Flags &gt;5% of NAV.</div>
+        <div id="betList"></div>
+      </div>
+      <div class="rcol">
+        <div class="card"><h3>NAV by sub-asset class</h3><div class="chartbox sm"><canvas id="navClass"></canvas></div></div>
+        <div class="card"><h3>Committed vs. NAV by class</h3><div class="chartbox sm"><canvas id="cvn"></canvas></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>All positions</h2>
+    <div class="tablewrap"><table id="rosterTable"></table></div>
+  </section>
+
+  <section>
+    <h2>Overlap &amp; double-exposure</h2>
+    <div class="card" id="overlapBox"></div>
+  </section>
+</div>
+
+<div id="tab-pe" class="tabpane"></div>
+<div id="tab-re" class="tabpane"></div>
+<div id="tab-cr" class="tabpane"></div>
+<div id="tab-inf" class="tabpane"></div>
+<div id="tab-hf" class="tabpane"></div>
+
+<div id="tab-sector" class="tabpane">
+  <div class="note">Look-through <b>sector / property-type</b> exposure, weighted by your economic dollars. Blends PE industries with real-estate property types. Use the buttons to include or remove sub-asset classes; hover any bar for the top 5 positions.</div>
+  <div class="chips" id="secChips"></div>
+  <section style="margin-top:12px"><div class="grid2">
+    <div class="card"><h3>Exposure by sector</h3><div class="cap">Look-through $ by sector. Hover for the top 5 positions.</div><div class="chartbox tall"><canvas id="secDon"></canvas></div></div>
+    <div class="card"><h3>Sector by sub-asset class</h3><div class="cap">Which class drives each sector; hover a segment for the top 5 in that class.</div><div class="chartbox tall"><canvas id="secBar"></canvas></div></div>
+  </div></section>
+</div>
+
+<div id="tab-geo" class="tabpane">
+  <div class="note">Look-through <b>geographic</b> exposure by headquarters / primary location, weighted by your economic dollars. Use the buttons to filter sub-asset classes (the map reflects real estate, the only class with disclosed states). Hover the region-by-class bar for the top 5 positions in that class.</div>
+  <div class="chips" id="geoChips"></div>
+  <section style="margin-top:12px"><div class="card">
+    <h3>US real-estate footprint by state</h3>
+    <div class="cap">Shaded by your look-through $ where a state is disclosed — i.e. the real estate funds, real estate debt and land holdings. Buyout, venture and infrastructure holdings are not mapped to states.</div>
+    <div id="usMap" style="height:430px;width:100%"></div>
+  </div></section>
+  <section style="margin-top:18px"><div class="grid2">
+    <div class="card"><h3>Exposure by region</h3><div class="cap">Share of total look-through NAV.</div><div class="chartbox"><canvas id="geoDon"></canvas></div></div>
+    <div class="card"><h3>Region by sub-asset class</h3><div class="cap">Which class drives each region ($M look-through).</div><div class="chartbox"><canvas id="geoBar"></canvas></div></div>
+  </div></section>
+</div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const PE="#1f6f6b",RE="#c98a1a",CR="#7a5aa5";
+const CLASSES={pe:{name:"Private Equity",color:PE,tag:"t-pe"},re:{name:"Real Estate",color:RE,tag:"t-re"},cr:{name:"Private Credit",color:CR,tag:"t-cr"},inf:{name:"Infrastructure",color:"#3d6fa3",tag:"t-inf"},hf:{name:"Hedge Funds",color:"#4c9a6a",tag:"t-hf"}};
+const clsKeys=["pe","re","cr","inf","hf"];
+Chart.defaults.font.family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+Chart.defaults.color="#4a5f68";Chart.defaults.font.size=11;
+const $id=id=>document.getElementById(id);
+const $M=v=>v>=1000?'$'+(v/1000).toFixed(2)+'B':'$'+v.toFixed(1)+'M';
+const $Mx=v=>v>=1000?'$'+(v/1000).toFixed(1)+'B':'$'+v.toFixed(2)+'M';
+// freshness
+const TODAY=new Date("2026-11-24"), NAV_DATE="2026-09-30";
+const daysOld=d=>Math.round((TODAY-new Date(d))/86400000);
+const freshClass=d=>{const n=daysOld(d);return n<=45?'g':n<=120?'a':'r';};
+const freshChip=(d,l)=>{const c=freshClass(d),t=c==='g'?'up to date':c==='a'?'aging':'stale';return `<span class="fresh ${c}">${l?l+' ':''}${d} · ${t}</span>`;};
+
+// ---- Data model ($M). own = ownership share of the fund (display). dist = distributions to date. ----
+const positions=@@POSITIONS@@;
+
+const sum=(a,f)=>a.reduce((x,p)=>x+f(p),0);
+const isCo=p=>p.vehicle.startsWith('Co')||p.vehicle.startsWith('Direct');
+const ratioFor=p=>p.ltRatio!=null?p.ltRatio:(p.fundNav?p.nav/p.fundNav:null);
+// performance
+const perf=p=>p.called>0?{dpi:p.dist/p.called,rvpi:p.nav/p.called,tvpi:(p.nav+p.dist)/p.called}:null;
+function classPerf(ps){const f=ps.filter(p=>p.called>0);const c=sum(f,p=>p.called);if(!c)return null;return{dpi:sum(f,p=>p.dist)/c,tvpi:(sum(f,p=>p.nav)+sum(f,p=>p.dist))/c};}
+
+let totNav,totCommit;
+let chNav,chCvn;
+
+// ---- position table row (used in roster + class tabs) ----
+function posRow(p,tn){
+ const pf=perf(p);
+ return `<td class="fn">${p.fund}</td><td>${p.own}</td><td>${isCo(p)?'<span class="cobadge">'+(p.vehicle.startsWith('Direct')?'direct':'co-inv')+'</span>':(p.fof?'<span class="fundbadge">FoF</span>':'fund')}</td>
+  <td>${$Mx(p.nav)}</td><td>${(p.nav/tn*100).toFixed(1)}%</td><td>${p.committed?$M(p.committed):'—'}</td><td>${p.called?$M(p.called):'—'}</td><td>${p.unfunded?$M(p.unfunded):(p.committed?'$0.0M':'—')}</td>
+  <td>${pf?pf.dpi.toFixed(2)+'x':'—'}</td><td>${pf?pf.tvpi.toFixed(2)+'x':'—'}</td>`;
+}
+const THEAD=`<thead><tr><th>Fund</th><th>Owned</th><th>Type</th><th>NAV</th><th>% NAV</th><th>Committed</th><th>Called</th><th>Unfunded</th><th>DPI</th><th>TVPI</th></tr></thead>`;
+
+// ---- Overview render (respects the manager exclusion) ----
+function renderOverview(exclG){
+ const ps=exclG?positions.filter(p=>p.mgr!=='Ashford Capital'):positions;
+ totNav=sum(ps,p=>p.nav);totCommit=sum(ps,p=>p.committed);
+ const tn=totNav, called=sum(ps,p=>p.called), unf=sum(ps,p=>p.unfunded);
+ const cp=classPerf(ps);
+ $id('kCommit').textContent=$M(totCommit);$id('kNav').textContent=$M(totNav);
+ $id('kCalled').textContent=$M(called);$id('kUnf').textContent=$M(unf);
+ $id('kTvpi').textContent=cp?cp.tvpi.toFixed(2)+'x / '+cp.dpi.toFixed(2)+'x':'–';
+
+ // charts
+ const navByClass=clsKeys.map(k=>+sum(ps.filter(p=>p.cls===k),p=>p.nav).toFixed(2));
+ const comByClass=clsKeys.map(k=>+sum(ps.filter(p=>p.cls===k),p=>p.committed).toFixed(2));
+ const names=clsKeys.map(k=>CLASSES[k].name), cols=clsKeys.map(k=>CLASSES[k].color);
+ if(chNav)chNav.destroy();
+ chNav=new Chart($id('navClass'),{type:'doughnut',data:{labels:names,datasets:[{data:navByClass,backgroundColor:cols,borderColor:'#fff',borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'56%',plugins:{legend:{position:'right',labels:{boxWidth:11,font:{size:10}}},tooltip:{callbacks:{label:c=>c.label+': '+$M(c.raw)+' ('+(c.raw/tn*100).toFixed(0)+'%)'}}}}});
+ if(chCvn)chCvn.destroy();
+ chCvn=new Chart($id('cvn'),{type:'bar',data:{labels:names,datasets:[{label:'Committed',data:comByClass,backgroundColor:'#9fb4b9'},{label:'NAV',data:navByClass,backgroundColor:cols}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:11,font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+$M(c.raw)}}},scales:{x:{grid:{display:false}},y:{title:{display:true,text:'$M'}}}}});
+
+ // ---- single-name exposures (look-through), aggregated by name ----
+ const exp=[];
+ ps.forEach(p=>{const r=ratioFor(p);
+  if(p.holdings&&r){p.holdings.forEach(h=>{if(h.fv>0)exp.push({name:h.c.replace(/\s*\(.*\)/,''),via:p.fund,cls:p.cls,val:h.fv*r,type:h.f?'Fund':(p.cls==='re'?'Property':'Company'),co:!!h.co});});}
+  else if(isCo(p)){exp.push({name:p.fund.replace(' LP','').replace(' LLC',''),via:p.fund,cls:p.cls,val:p.nav,type:p.cls==='re'?'Property':'Company',co:true});}});
+ const agg={};exp.forEach(e=>{const k=e.name.toLowerCase();if(!agg[k])agg[k]={name:e.name,val:0,type:e.type,cls:e.cls,co:e.co,vias:new Set()};agg[k].val+=e.val;agg[k].vias.add(e.via.replace(' LP',''));if(e.co)agg[k].co=true;});
+ const ranked=Object.values(agg).sort((a,b)=>b.val-a.val);
+ const CONC=0.05*tn;
+ $id('kConc').textContent=ranked.filter(e=>e.val>CONC).length;
+ $id('betList').innerHTML=ranked.slice(0,12).map((e,i)=>{
+  const vias=[...e.vias];
+  const tb=e.type==='Fund'?'<span class="fundbadge">fund</span>':(e.type==='Property'?'<span class="propbadge">property</span>':'<span class="compbadge">direct co.</span>');
+  return `<div class="betcard"><div class="rank">${i+1}</div>
+   <div><div class="bn">${e.name} ${tb} ${e.val>CONC?'<span class="conc">&gt;5% NAV</span>':''} ${vias.length>1?'<span class="conc">'+vias.length+' funds</span>':''}</div>
+    <div class="bmeta">${CLASSES[e.cls].name} · ${vias.join(' + ')}</div></div>
+   <div class="bv"><b>${$Mx(e.val)}</b><br><span class="bmeta">${(e.val/tn*100).toFixed(1)}% of NAV</span></div></div>`;}).join('');
+
+ // ---- roster table (grouped by class, subtotals) ----
+ let rt=THEAD+'<tbody>';
+ clsKeys.forEach(k=>{const cps=ps.filter(p=>p.cls===k);if(!cps.length)return;
+  const cp2=classPerf(cps);
+  rt+=`<tr class="clsrow"><td colspan="10"><span class="tag ${CLASSES[k].tag}">${CLASSES[k].name}</span></td></tr>`;
+  cps.forEach((p,i)=>{rt+='<tr'+(i%2?' class="zeb"':'')+'>'+posRow(p,tn)+'</tr>';});
+  rt+=`<tr class="subtot"><td>${CLASSES[k].name} total</td><td></td><td></td><td>${$M(sum(cps,p=>p.nav))}</td><td>${(sum(cps,p=>p.nav)/tn*100).toFixed(1)}%</td><td>${$M(sum(cps,p=>p.committed))}</td><td>${$M(sum(cps,p=>p.called))}</td><td>${$M(sum(cps,p=>p.unfunded))}</td><td>${cp2?cp2.dpi.toFixed(2)+'x':'—'}</td><td>${cp2?cp2.tvpi.toFixed(2)+'x':'—'}</td></tr>`;
+ });
+ rt+=`<tr class="grand"><td>Sleeve total</td><td></td><td></td><td>${$M(totNav)}</td><td>100%</td><td>${$M(totCommit)}</td><td>${$M(called)}</td><td>${$M(unf)}</td><td>${cp?cp.dpi.toFixed(2)+'x':'—'}</td><td>${cp?cp.tvpi.toFixed(2)+'x':'—'}</td></tr>`;
+ rt+='</tbody>';
+ $id('rosterTable').innerHTML=rt;
+
+ // ---- overlap ----
+ const nm={};exp.forEach(e=>{const k=e.name.toLowerCase();if(!nm[k])nm[k]={name:e.name,vias:new Set()};nm[k].vias.add(e.via);});
+ const dups=Object.values(nm).filter(x=>x.vias.size>1);
+ const gold=+sum(positions.filter(p=>p.mgr==='Ashford Capital'),p=>p.nav).toFixed(0);
+ const fullNav=sum(positions,p=>p.nav);
+ let ob=`<p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)"><b>Same name in more than one fund:</b> `;
+ ob+=dups.length?dups.map(d=>`${d.name} (${[...d.vias].map(v=>v.replace(' LP','')).join(' + ')})`).join('; ')+'.':'none in the itemized look-through.';
+ ob+=`</p>
+  <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink2)"><b>Fund-of-funds:</b> Summit Lane II and Crosswind IV hold interests in other funds, so fees layer twice on that slice. Granite Peak appears in three vehicles (two equity funds and a debt fund).</p>
+  <p style="margin:0;font-size:12.5px;color:var(--ink2)"><b>Manager:</b> ${exclG?'<b>Ashford excluded in this view.</b> At the full sleeve it is '+(gold/fullNav*100).toFixed(0)+'% of NAV ('+$M(gold)+').':'<b>Ashford Capital</b> drives '+(gold/fullNav*100).toFixed(0)+'% of total sleeve NAV ('+$M(gold)+') across two buyout funds and a healthcare co-invest.'}</p>`;
+ $id('overlapBox').innerHTML=ob;
+}
+
+// ---- class tabs: table with expandable drill-down rows ----
+function togRow(id){const e=$id(id);e.style.display=e.style.display==='none'?'table-row':'none';}
+window.togRow=togRow;
+function drillContent(p){
+ const r=ratioFor(p);
+ if(p.holdings&&r){
+  return `<div class="hnote">${freshChip(p.holdingsDate||NAV_DATE,'Holdings as of')}${p.holdingsNote?'<span>'+p.holdingsNote+'</span>':''}</div>
+   <div class="mini">Look-through ≈ <b>${(r*100).toFixed(2)}%</b> of ${p.fund.replace(' LP','')}, applied to each holding.</div>
+   <div class="tablewrap"><table><thead><tr><th>Underlying</th><th>Type / detail</th><th>Geo</th><th>${p.fvLabel||'Fund fair value ($M)'}</th><th>Your look-through</th></tr></thead><tbody>
+   ${p.holdings.map(h=>`<tr><td>${h.c} ${h.f?'<span class="fundbadge">fund</span>':(h.co?'<span class="cobadge">co-inv</span>':(p.cls==='re'?'<span class="propbadge">property</span>':'<span class="compbadge">company</span>'))}</td><td>${h.sector}</td><td>${h.geo}</td>
+     <td>${h.fv>0?$Mx(h.fv):'<span style="color:var(--muted)">'+(h.note||'—')+'</span>'}</td><td>${h.fv>0?$Mx(h.fv*r):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+ }
+ return `<div class="mini">${p.holdingsNote||'Single-asset co-investment / direct holding — this is the holding.'}</div>`;
+}
+clsKeys.forEach(k=>{
+ const cps=positions.filter(p=>p.cls===k);
+ const cp=classPerf(cps),tn=sum(positions,p=>p.nav);
+ const navS=sum(cps,p=>p.nav),comS=sum(cps,p=>p.committed),calS=sum(cps,p=>p.called),unfS=sum(cps,p=>p.unfunded);
+ let html=`<section style="margin-top:22px"><div class="statstrip">
+   <div class="s"><div class="v">${$M(navS)}</div><div class="l">NAV</div></div>
+   <div class="s"><div class="v">${$M(comS)}</div><div class="l">Committed</div></div>
+   <div class="s"><div class="v">${$M(calS)}</div><div class="l">Called</div></div>
+   <div class="s"><div class="v">${$M(unfS)}</div><div class="l">Unfunded</div></div>
+   <div class="s"><div class="v">${cp?cp.tvpi.toFixed(2)+'x':'—'}</div><div class="l">Blended TVPI</div></div>
+   <div class="s"><div class="v">${cp?cp.dpi.toFixed(2)+'x':'—'}</div><div class="l">Blended DPI</div></div>
+  </div>
+  <div class="cap" style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Click any row to drill into its holdings.</div>
+  <div class="tablewrap"><table>${THEAD}<tbody>`;
+ cps.forEach((p,idx)=>{const rid='d-'+k+idx;
+  html+=`<tr class="prow${idx%2?' zeb':''}" onclick="togRow('${rid}')"><td class="fn">${p.fund} <span class="caret">▶</span></td>`+posRow(p,tn).replace(/^<td class="fn">.*?<\/td>/,'')+`</tr>`;
+  html+=`<tr class="drow" id="${rid}" style="display:none"><td colspan="10"><div class="inner">${drillContent(p)}</div></td></tr>`;
+ });
+ html+=`<tr class="subtot"><td>${CLASSES[k].name} total</td><td></td><td></td><td>${$M(sum(cps,p=>p.nav))}</td><td>${(sum(cps,p=>p.nav)/tn*100).toFixed(1)}%</td><td>${$M(sum(cps,p=>p.committed))}</td><td>${$M(sum(cps,p=>p.called))}</td><td>${$M(sum(cps,p=>p.unfunded))}</td><td>${cp?cp.dpi.toFixed(2)+'x':'—'}</td><td>${cp?cp.tvpi.toFixed(2)+'x':'—'}</td></tr>`;
+ html+='</tbody></table></div></section>';
+ $id('tab-'+k).innerHTML=html;
+});
+
+// ---------- Sector & Geography look-through ----------
+const DIRECT_SG=@@DIRECT_SG@@;
+function catSector(raw){let s=raw.split(' · ')[0];if(s.includes(' — '))s=s.split(' — ').pop();s=s.trim();
+ const m={'Medical debt':'Medical','Campus Housing/Retail':'Campus Housing','Consumer / Retail':'Consumer','Distribution / Industrial':'Industrial','Equipment & Mfg':'Industrial','Professional Services':'Business Services','AI / Software':'Software / AI','Enterprise Software':'Software / AI','Defense / Gov IT':'Aerospace & Defense','Residential':'Multifamily'};
+ return m[s]||s;}
+const normGeo=g=>g==='UK'?'Europe':(g==='North America'?'North America (ex-US)':g);
+const sgArr=[];
+positions.forEach(p=>{const r=ratioFor(p);
+ if(p.holdings&&r){p.holdings.forEach(h=>{if(h.fv>0)sgArr.push({name:h.c.replace(/\s*\(.*\)/,''),mgr:p.mgr,sec:catSector(h.sector),geo:normGeo(h.geo),val:h.fv*r,cls:p.cls});});}
+ else if(isCo(p)){const sg=DIRECT_SG[p.fund]||{sec:'Other',geo:'US'};sgArr.push({name:p.fund.replace(' LP','').replace(' LLC',''),mgr:p.mgr,sec:sg.sec,geo:sg.geo,val:p.nav,cls:p.cls});}});
+const SGPAL=["#1f6f6b","#c98a1a","#3d6fa3","#7a5aa5","#4c9a6a","#c0533f","#3a9b8f","#8a9aa0","#b07d3a","#5a7d9a","#9a6b8f","#6a8f5a","#c98a5a","#4a7d8f"];
+const nameToKey={};clsKeys.forEach(k=>nameToKey[CLASSES[k].name]=k);
+const aggField=(arr,field)=>{const m={};arr.forEach(e=>m[e[field]]=(m[e[field]]||0)+e.val);return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+function topLines(field,label,clsKey,n,active){
+ let items=sgArr.filter(e=>e[field]===label&&(clsKey?e.cls===clsKey:active.has(e.cls)));
+ const m={};items.forEach(e=>{if(!m[e.name])m[e.name]={name:e.name,mgr:e.mgr,val:0};m[e.name].val+=e.val;});
+ const t=Object.values(m).sort((a,b)=>b.val-a.val).slice(0,n);
+ return t.length?t.map(x=>'   • '+x.name+' — '+x.mgr+' ($'+x.val.toFixed(1)+'M)'):['   (none)'];
+}
+// ---------- US state map data (real estate only — the class with disclosed states) ----------
+const STATEZ=@@STATEZ@@;
+const STATENAMES=@@STATENAMES@@;
+const BLUES=[[0,'#e8f0f9'],[0.12,'#c2d8ef'],[0.4,'#7ba7d6'],[0.7,'#3d6fa3'],[1,'#1f4e79']];
+
+let secActive=new Set(clsKeys), geoActive=new Set(clsKeys);
+let secC1,secC2,geoC1,geoC2;
+
+function renderSector(){
+ const arr=sgArr.filter(e=>secActive.has(e.cls)),tot=arr.reduce((a,e)=>a+e.val,0)||1;
+ const ent=aggField(arr,'sec'),labels=ent.map(e=>e[0]);
+ if(secC1)secC1.destroy();
+ secC1=new Chart($id('secDon'),{type:'bar',data:{labels,datasets:[{data:ent.map(e=>+e[1].toFixed(1)),backgroundColor:labels.map((l,i)=>SGPAL[i%SGPAL.length])}]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>$Mx(c.raw)+' ('+(c.raw/tot*100).toFixed(0)+'%)',afterBody:it=>['','Top 5 positions:'].concat(topLines('sec',it[0].label,null,5,secActive))}}},scales:{x:{title:{display:true,text:'$M look-through'}},y:{ticks:{font:{size:10}},grid:{display:false}}}}});
+ const keys=clsKeys.filter(k=>secActive.has(k));
+ const ds=keys.map(k=>({label:CLASSES[k].name,data:labels.map(l=>+sgArr.filter(e=>e.sec===l&&e.cls===k).reduce((a,e)=>a+e.val,0).toFixed(1)),backgroundColor:CLASSES[k].color}));
+ if(secC2)secC2.destroy();
+ secC2=new Chart($id('secBar'),{type:'bar',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',scales:{x:{stacked:true,title:{display:true,text:'$M look-through'}},y:{stacked:true,ticks:{font:{size:10}}}},plugins:{legend:{position:'bottom',labels:{boxWidth:11,font:{size:10}}},tooltip:{callbacks:{afterBody:it=>{const ck=nameToKey[it[0].dataset.label];return ['','Top 5 — '+it[0].dataset.label+':'].concat(topLines('sec',it[0].label,ck,5,secActive));}}}}}});
+}
+function renderGeo(){
+ const arr=sgArr.filter(e=>geoActive.has(e.cls)),tot=arr.reduce((a,e)=>a+e.val,0)||1;
+ const ent=aggField(arr,'geo'),labels=ent.map(e=>e[0]);
+ if(geoC1)geoC1.destroy();
+ geoC1=new Chart($id('geoDon'),{type:'doughnut',data:{labels,datasets:[{data:ent.map(e=>+e[1].toFixed(1)),backgroundColor:labels.map((l,i)=>SGPAL[i%SGPAL.length]),borderColor:'#fff',borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{boxWidth:11,font:{size:10}}},tooltip:{callbacks:{label:c=>c.label+': '+$Mx(c.raw)+' ('+(c.raw/tot*100).toFixed(0)+'%)',afterBody:it=>['','Top 5 positions:'].concat(topLines('geo',it[0].label,null,5,geoActive))}}}}});
+ const keys=clsKeys.filter(k=>geoActive.has(k));
+ const ds=keys.map(k=>({label:CLASSES[k].name,data:labels.map(l=>+sgArr.filter(e=>e.geo===l&&e.cls===k).reduce((a,e)=>a+e.val,0).toFixed(1)),backgroundColor:CLASSES[k].color}));
+ if(geoC2)geoC2.destroy();
+ geoC2=new Chart($id('geoBar'),{type:'bar',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',scales:{x:{stacked:true,title:{display:true,text:'$M look-through'}},y:{stacked:true}},plugins:{legend:{position:'bottom',labels:{boxWidth:11,font:{size:10}}},tooltip:{callbacks:{afterBody:it=>{const ck=nameToKey[it[0].dataset.label];return ['','Top 5 — '+it[0].dataset.label+':'].concat(topLines('geo',it[0].label,ck,5,geoActive));}}}}}});
+ drawMap();
+}
+function drawMap(){
+ const el=$id('usMap');
+ if(!window.Plotly){el.innerHTML='<div style="padding:48px 20px;text-align:center;color:var(--muted);font-size:12.5px">US map needs an internet connection to load. @@STATE_FALLBACK@@</div>';return;}
+ const useRE=geoActive.has('re');
+ const locs=useRE?Object.keys(STATEZ):[],z=locs.map(s=>STATEZ[s]),text=locs.map(s=>STATENAMES[s].join('<br>'));
+ Plotly.react('usMap',[{type:'choropleth',locationmode:'USA-states',locations:locs,z:z,text:text,
+   hovertemplate:'<b>%{location}</b> · $%{z:.1f}M look-through<br>%{text}<extra></extra>',
+   colorscale:BLUES,zmin:0,marker:{line:{color:'#ffffff',width:1}},colorbar:{title:{text:'$M',side:'right'},thickness:12,len:0.7,x:0.98}}],
+  {geo:{scope:'usa',projection:{type:'albers usa'},showland:true,landcolor:'#eef1f3',subunitcolor:'#cdd6da',subunitwidth:1,bgcolor:'rgba(0,0,0,0)',showlakes:false,showframe:false,coastlinecolor:'#cdd6da'},
+   dragmode:false,margin:{t:6,b:6,l:6,r:6},paper_bgcolor:'rgba(0,0,0,0)'},
+  {responsive:true,displayModeBar:false,scrollZoom:false,doubleClick:false});
+}
+function buildChips(cid,active,onChange){const el=$id(cid);
+ el.innerHTML=clsKeys.map(k=>`<button class="chip-btn" data-k="${k}"><span class="cd" style="background:${CLASSES[k].color}"></span>${CLASSES[k].name}</button>`).join('');
+ el.querySelectorAll('.chip-btn').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(active.has(k)){if(active.size>1){active.delete(k);b.classList.add('off');}}else{active.add(k);b.classList.remove('off');}onChange();}));}
+buildChips('secChips',secActive,renderSector);
+buildChips('geoChips',geoActive,renderGeo);
+renderSector();renderGeo();
+
+// tabs
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabbtn').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabpane').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');$id('tab-'+b.dataset.tab).classList.add('active');
+ setTimeout(()=>{[secC1,secC2,geoC1,geoC2].forEach(c=>c&&c.resize());if(b.dataset.tab==='geo'){drawMap();if(window.Plotly)Plotly.Plots.resize('usMap');}},30);
+}));
+
+renderOverview(false);
+let exG=false;
+$id('exMgr').addEventListener('click',()=>{exG=!exG;renderOverview(exG);
+ $id('exMgr').textContent=exG?'Show all (include Ashford)':'Exclude Ashford (ex-Ashford view)';
+ $id('exMgr').classList.toggle('on',exG);
+ $id('exMgrNote').textContent=exG?'Ashford Capital removed (2 buyout funds and 1 co-invest).':'';});
+
+$id('foot').innerHTML='Synthetic demo data. NAV, committed, called and unfunded per position as of the 9/30/26 marks (hedge funds 10/31/26). DPI = distributions ÷ called; RVPI = NAV ÷ called; TVPI = (NAV + distributions) ÷ called. IRR omitted (needs dated cash flows). Look-through: fund holdings × your ownership %; hedge funds by strategy book. Prepared for internal use by Foundation A.';
+</script>
+<script>/*ALTS_EMBED_HOOK*/(function(){
+  var EMBED = /embed/.test(location.search) || /embed/.test(location.hash);
+  function postH(){ try{ parent.postMessage({altsFrame:true, altsHeight: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)}, '*'); }catch(e){} }
+  var VALID={inf:1,hf:1,overview:1,pe:1,re:1,cr:1,sector:1,geo:1};
+  function activate(id){ if(!VALID[id]) return; var b=document.querySelector('.tabbtn[data-tab="'+id+'"]'); if(b){ b.click(); } setTimeout(postH,140); setTimeout(postH,420); }
+  if(EMBED){
+    var h=document.querySelector('header.top'); if(h) h.style.display='none';
+    var n=document.querySelector('nav.tabs'); if(n) n.style.display='none';
+    var w=document.querySelector('.wrap'); if(w){ w.style.padding='6px 4px 20px'; w.style.maxWidth='none'; }
+    document.body.style.background='transparent';
+  }
+  function initFromHash(){ var m=(location.hash||'').replace('#','').replace(/[^a-z]/gi,''); if(VALID[m]) activate(m); else postH(); }
+  window.addEventListener('message',function(e){ var d=e.data||{}; if(d.altsSection) activate(d.altsSection); });
+  window.addEventListener('hashchange',initFromHash);
+  window.addEventListener('resize',postH);
+  if(document.readyState==='complete') initFromHash(); else window.addEventListener('load',initFromHash);
+})();</script>
+</body>
+</html>

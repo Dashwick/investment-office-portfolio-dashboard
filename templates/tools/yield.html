@@ -1,0 +1,247 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio Yield</title><style>
+:root{--ink:#1a1d21;--mut:#5b6570;--line:#dde2e8;--navy:#1F3864;--bg:#ffffff;--panel:#f7f9fb;--red:#c22b2b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:21px;margin:0 0 3px;color:var(--navy);letter-spacing:-.2px}
+.sub1{color:var(--mut);font-size:12.5px;margin-bottom:16px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-2px;padding:9px 15px;font:600 13.5px inherit;color:var(--mut);cursor:pointer;border-radius:5px 5px 0 0}
+.tabs button:hover{background:var(--panel);color:var(--ink)}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--navy);background:var(--panel)}
+.tabs button:focus-visible,.seg button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.pane{display:none}.pane.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 15px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--navy);margin:5px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11.5px;color:var(--mut)}
+.kpi.hero{background:#eef3fa;border-color:#c3d2e8}.kpi.hero .v{font-size:34px}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 18px}
+table.t th{background:var(--navy);color:#fff;font-weight:600;font-size:11.5px;padding:8px 9px;text-align:right;vertical-align:bottom}
+table.t th.lbl,table.t th:last-child{text-align:left}
+table.t td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.lbl{text-align:left}
+td.yld{font-weight:700;text-align:center}
+tr.clsrow td{font-weight:600;font-size:13.5px}
+tr.chosen td{background:#eef3fa;font-weight:700;color:var(--navy)}
+tfoot td{font-weight:700;background:#eef3fa;color:var(--navy);border-top:2px solid var(--navy)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.barcell{width:210px}.bar{height:11px;border-radius:3px}
+tr.grp td{background:#eef3fa;color:var(--navy);font-weight:700;font-size:12.5px;padding:9px}
+tr.sub td{background:#f7f9fb;font-weight:600}
+tr.hold td.lbl.h{padding-left:24px;color:#3a4149;font-weight:400}
+tr.hold td{font-size:12.5px}
+tr.dead td{color:#8b939c}
+.hs{font-weight:400;font-size:11.5px;color:#5b6570;margin-top:1px}
+td.note{font-size:11.5px;color:var(--mut)}
+.chip{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:3px;text-transform:uppercase;letter-spacing:.3px;vertical-align:1px}
+.chip.act{background:#e6f4ec;color:#12653a}.chip.est{background:#fdf3e0;color:#9a6a00}
+.chip.cash{background:#e6f4ec;color:#12653a}.chip.rein{background:#eaf0fa;color:#25457f}
+.chip.nil{background:#f0f2f5;color:#6b747e}
+.cad{font-size:11px;color:var(--mut)}
+.kdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.crow{display:flex;align-items:center;gap:10px;margin:5px 0}
+.cl{width:230px;font-size:12.5px;text-align:right;color:#3a4149;flex:none}
+.ct{flex:1;background:#f0f3f6;border-radius:4px;height:15px;overflow:hidden}
+.cb{height:15px;border-radius:4px}
+.cv{width:62px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mut);flex:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px 18px;margin:14px 0}
+.card.alert{background:#fdf5f4;border-color:#f0c9c5}
+.card h3{margin:0 0 8px;font-size:13.5px;color:var(--navy)}
+.card.alert h3{color:#a3201a}
+.card ul{margin:0;padding-left:19px}.card li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 4px;font-size:11.5px;color:var(--mut)}
+.lg{display:flex;align-items:center;gap:5px}
+.sw{width:15px;height:15px;border-radius:3px;border:1px solid rgba(0,0,0,.12);display:inline-block}
+.scroll{overflow-x:auto}
+.chartbox{border:1px solid var(--line);border-radius:9px;padding:10px 6px 4px;background:#fff;margin:6px 0 4px}
+h2{font-size:15px;color:var(--navy);margin:22px 0 4px}
+p.n{font-size:12.5px;color:var(--mut);margin:2px 0 10px}
+.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin:10px 0 14px}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl .cap{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid #c3ccd8;border-radius:7px;overflow:hidden;background:#fff}
+.seg button{background:#fff;border:0;border-right:1px solid #e3e8ee;padding:6px 11px;font:600 12px inherit;color:var(--mut);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.rollup{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin:14px 0}
+.ru{background:#eef3fa;border:1px solid #c3d2e8;border-radius:9px;padding:11px 14px}
+.ru .l{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.ru .v{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;margin-top:3px}
+table.cal{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0 4px;table-layout:fixed}
+table.cal th:first-child,table.cal td:first-child{width:168px}
+table.cal th:last-child,table.cal td:last-child{width:78px;border-left:2px solid #c3d2e8}
+table.cal th{background:var(--navy);color:#fff;font-weight:600;font-size:10.5px;padding:7px 5px;text-align:right}
+table.cal th.lbl{text-align:left}
+table.cal td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cal td.lbl{text-align:left;font-weight:600}
+table.cal tr.bars td{padding:0 5px 9px}
+table.cal tr.neg td.v{color:var(--red)}
+table.cal tr.bal td{font-weight:700;background:#f2f5f9;color:var(--navy);border-top:1px solid #c3d2e8}
+table.cal tr.bal td.short{background:#fdeceb;color:#a3201a}
+table.cal tr.bal td.thin{background:#fef6e8;color:#8a5a00}
+.stack{display:flex;flex-direction:column-reverse;height:78px;justify-content:flex-start;gap:1px}
+.stack .sg{width:100%;border-radius:1px}
+.outbar{height:9px;background:var(--red);border-radius:2px;margin-top:3px}
+</style></head><body><div class="wrap">
+<h1>Portfolio Yield Dashboard</h1>
+<div class="sub1">Foundation A &amp; Trust B &nbsp;·&nbsp; positions as of @@ASOF_LONG@@ &nbsp;·&nbsp; cash income basis</div>
+
+<div class="tabs">
+<button class="on" data-t="ov">Overview</button>
+<button data-t="bd">Breakdown</button>
+<button data-t="al">Alternatives</button>
+<button data-t="tr">Treasury</button>
+
+<button data-t="me">Method</button>
+</div>
+
+@@Y_OV@@@@Y_BD@@<div class="pane" id="al">
+<h2>Alternatives, position by position</h2>
+<p class="n">Every dollar below is cash actually received from the fund. No mark to market, no unrealized appreciation, anywhere in this dashboard.</p>
+<div class="controls">
+<div class="ctl"><span class="cap">Distribution basis</span><div class="seg" id="segBasis"></div></div>
+<div class="ctl"><span class="cap">Count</span><div class="seg" id="segGain">
+<button data-g="1" class="on">Income only, 50%</button><button data-g="0">All cash received</button></div></div>
+</div>
+<div class="rollup" id="rollup"></div>
+<div class="scroll"><table class="t" id="altTbl">
+<thead><tr><th class="lbl">Fund</th><th class="num">Vintage</th><th class="num">NAV</th>
+<th class="num">% of alts</th><th class="num">Cash distributions<br>per year</th><th class="num">Yield<br>on NAV</th>
+<th class="num">bps of the<br>alts yield</th><th>Why</th></tr></thead>
+<tbody></tbody><tfoot id="altFoot"></tfoot></table></div>
+
+@@Y_BASIS@@<div class="pane" id="tr">
+@@Y_TRTOP@@<h2>Monthly cash calendar</h2>
+<div class="controls">
+<div class="ctl"><span class="cap">Maturity policy</span><div class="seg" id="segRoll">
+<button data-r="0" class="on">Let maturities run to cash</button><button data-r="1">Roll every maturity</button></div></div>
+<div class="ctl"><span class="cap">Grants and opex</span><span class="note">known through Dec 2026 only</span></div>
+</div>
+<div class="scroll" id="calWrap"></div>
+<div class="legend">
+<div class="lg"><span class="sw" style="background:#2c5aa0"></span>Recurring income</div>
+<div class="lg"><span class="sw" style="background:#7a8794"></span>Principal maturing</div>
+<div class="lg"><span class="sw" style="background:#b07d1a"></span>Alt distributions</div>
+<div class="lg"><span class="sw" style="background:#c22b2b"></span>Outflows</div>
+<div class="lg"><span class="sw" style="background:#e6e9ee;border-color:#9aa4b0"></span>ETF dividends, reinvested, not available</div>
+</div>
+
+@@Y_TRBOTTOM@@@@Y_ME@@<script>
+var ALTS=@@Y_ALTS@@, BASES=[{"k": "ttm", "lbl": "Actual, last 12 months"}, {"k": "y3", "lbl": "Actual, 3 year average"}, {"k": "y5", "lbl": "Actual, 5 year average"}], ALT_NAV=@@Y_ALT_NAV@@, TOTMV=@@Y_TOTMV@@, INC_EX_ALTS=@@Y_INC_EX@@;
+var T=@@Y_T@@;
+var basis='y3', gain=1, roll=0;
+function m(v){return '$'+Math.round(v).toLocaleString();}
+function mmv(v){return '$'+(v/1e6).toFixed(1)+'M';}
+function tm(v){return '$'+(Math.abs(v)/1e6).toFixed(1)+'M';}
+function tmoney(v){return (v<0?'-$':'$')+(Math.abs(v)/1e6).toFixed(1)+'M';}
+function bandOf(y){
+ var B=[[0.001,'#eef0f2','#5b6570'],[1,'#e6f7ea','#12492c'],[2,'#c2ecd0','#12492c'],[3,'#9adfb4','#12492c'],
+        [4,'#72d09a','#12492c'],[5,'#45bf80','#0d3b23'],[6,'#22a06b','#ffffff'],[99,'#14713f','#ffffff']];
+ for(var i=0;i<B.length;i++){if(y<B[i][0])return B[i];}
+ return B[B.length-1];
+}
+var seg=document.getElementById('segBasis');
+BASES.forEach(function(b){
+ var el=document.createElement('button');el.textContent=b.lbl;el.dataset.k=b.k;
+ if(b.k===basis)el.className='on';
+ el.addEventListener('click',function(){basis=b.k;
+   seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+   el.classList.add('on');renderAlts();});
+ seg.appendChild(el);
+});
+document.querySelectorAll('#segGain button').forEach(function(b){
+ b.addEventListener('click',function(){gain=+b.dataset.g;
+  document.querySelectorAll('#segGain button').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');renderAlts();});
+});
+function renderAlts(){
+ var share = gain? 0.5 : 1.0;
+ var rows=ALTS.map(function(a){var d=a[basis]*share;
+   return {a:a,d:d,y:d/a.nav*100,bps:d/ALT_NAV*10000};})
+   .sort(function(x,y){return y.d-x.d || y.a.nav-x.a.nav;});
+ var totD=0; rows.forEach(function(r){totD+=r.d;});
+ var altY=totD/ALT_NAV*100, portY=(INC_EX_ALTS+totD)/TOTMV*100;
+ document.querySelector('#altTbl tbody').innerHTML=rows.map(function(r){
+   var b=bandOf(r.y), dead=r.d===0?' class="dead"':'';
+   return '<tr'+dead+'><td class="lbl">'+r.a.n+'</td><td class="num">'+r.a.v+'</td>'
+    +'<td class="num">'+m(r.a.nav)+'</td><td class="num">'+(r.a.nav/ALT_NAV*100).toFixed(1)+'%</td>'
+    +'<td class="num">'+(r.d?m(r.d):'&ndash;')+'</td>'
+    +'<td class="num yld" style="background:'+b[1]+';color:'+b[2]+'">'+r.y.toFixed(2)+'%</td>'
+    +'<td class="num">'+r.bps.toFixed(0)+'</td><td class="note">'+r.a.note+'</td></tr>';}).join('');
+ var fb=bandOf(altY);
+ document.getElementById('altFoot').innerHTML='<tr><td class="lbl">Total alternatives</td><td></td>'
+  +'<td class="num">'+m(ALT_NAV)+'</td><td class="num">100.0%</td><td class="num">'+m(totD)+'</td>'
+  +'<td class="num yld" style="background:'+fb[1]+';color:'+fb[2]+'">'+altY.toFixed(2)+'%</td>'
+  +'<td class="num">'+(altY*100).toFixed(0)+'</td><td></td></tr>';
+ var zero=rows.filter(function(r){return r.d===0;});
+ var zn=zero.reduce(function(s,r){return s+r.a.nav;},0);
+ document.getElementById('rollup').innerHTML=
+   '<div class="ru"><div class="l">Cash distributions per year</div><div class="v">'+m(totD)+'</div></div>'
+  +'<div class="ru"><div class="l">Alternatives yield</div><div class="v">'+altY.toFixed(2)+'%</div></div>'
+  +'<div class="ru"><div class="l">Portfolio yield</div><div class="v">'+portY.toFixed(2)+'%</div></div>'
+  +'<div class="ru"><div class="l">Positions paying nothing</div><div class="v">'+zero.length+' of '+ALTS.length+'</div>'
+  +'<div class="l" style="font-weight:600;text-transform:none;letter-spacing:0;margin-top:3px">'+mmv(zn)+' of NAV</div></div>';
+}
+renderAlts();
+
+document.querySelectorAll('#segRoll button').forEach(function(b){
+ b.addEventListener('click',function(){roll=+b.dataset.r;
+  document.querySelectorAll('#segRoll button').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');cal();});
+});
+function cal(){
+ var n=T.months.length, inflow=[], outflow=[], bal=[], run=T.open, maxIn=0, maxOut=0;
+ for(var i=0;i<n;i++){
+   var mat = roll? 0 : T.mat[i];
+   var inn = T.inc[i]+mat+T.alt[i];
+   var out = T.grants[i]+T.opex[i]+T.fees[i]+T.calls[i];
+   inflow.push({inc:T.inc[i],mat:mat,alt:T.alt[i]});
+   outflow.push(out); run+=inn-out; bal.push(run);
+   if(inn>maxIn)maxIn=inn; if(out>maxOut)maxOut=out;
+ }
+ var scale=Math.max(maxIn,maxOut)||1;
+ var h=function(v){return Math.max(v>0?2:0, v/scale*78);};
+ var head='<table class="cal"><thead><tr><th class="lbl">Cash flow</th>'
+   +T.months.map(function(mo){return '<th>'+mo.l+'</th>';}).join('')+'<th>12 mo total</th></tr></thead><tbody>';
+ var bars=T.months.map(function(mo,i){var f=inflow[i];
+   return '<td><div class="stack">'
+     +'<div class="sg" style="height:'+h(f.inc)+'px;background:#2c5aa0"></div>'
+     +'<div class="sg" style="height:'+h(f.mat)+'px;background:#7a8794"></div>'
+     +'<div class="sg" style="height:'+h(f.alt)+'px;background:#b07d1a"></div>'
+     +'</div><div class="outbar" style="width:'+(outflow[i]/scale*100).toFixed(1)+'%"></div></td>';}).join('');
+ var sum=function(a){return a.reduce(function(x,y){return x+y;},0);};
+ var body='<tr class="bars"><td class="lbl">In, then out</td>'+bars+'<td></td></tr>';
+ function row(lbl,vals,cls){
+   return '<tr'+(cls?' class="'+cls+'"':'')+'><td class="lbl">'+lbl+'</td>'
+    +vals.map(function(v){return '<td class="v">'+(v?tm(v):'&ndash;')+'</td>';}).join('')
+    +'<td class="v">'+tm(sum(vals))+'</td></tr>';
+ }
+ body+=row('Recurring income',T.inc);
+ body+=row('Principal maturing',inflow.map(function(f){return f.mat;}));
+ body+=row('Alt distributions',T.alt);
+ body+=row('Grants',T.grants,'neg');
+ body+=row('Opex and projects',T.opex,'neg');
+ body+=row('Management fees',T.fees,'neg');
+ body+=row('Capital calls',T.calls,'neg');
+ body+='<tr class="bal"><td class="lbl">Cash balance, end of month</td>'
+   +bal.map(function(v){var c=v<0?'short':(v<15000000?'thin':'');
+      return '<td class="'+c+'">'+tmoney(v)+'</td>';}).join('')
+   +'<td>'+tmoney(bal[n-1])+'</td></tr>';
+ body+='<tr><td class="lbl" style="color:#6b747e;font-weight:400">ETF dividends, reinvested, not available</td>'
+   +T.reinv.map(function(v){return '<td class="v" style="color:#8b939c">'+(v?tm(v):'&ndash;')+'</td>';}).join('')
+   +'<td class="v" style="color:#8b939c">'+tm(sum(T.reinv))+'</td></tr>';
+ document.getElementById('calWrap').innerHTML=head+body+'</tbody></table>';
+}
+cal();
+
+document.querySelectorAll('.tabs button').forEach(function(b){
+ b.addEventListener('click',function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');
+ });
+});
+</script></body></html>

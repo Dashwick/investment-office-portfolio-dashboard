@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Management Fee Dashboard</title>
+<style>
+  :root{color-scheme:light;--soft:#edf1f7;--tint:#d9e2f3;--tint2:#eef2f9;--rule:#c9d3e4;--navy:#1F3864;--bg:#f4f6fa;--card:#fff;--ink:#1a2233;--muted:#6b7487;--line:#e3e8f0;--green:#1e7d43;--amber:#b45309;--red:#b91c1c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);padding-block:28px;padding-inline:max(16px,2.5vw);max-width:1280px;margin:0 auto}
+  header{border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:16px}
+  h1{font-size:22px;color:var(--navy)}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .tabs{display:flex;gap:8px;margin-bottom:20px}
+  .tab-btn{flex:1;padding:12px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;transition:all .15s}
+  .tab-btn:hover{border-color:#a3b6d9}
+  .tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tab-btn .amt-sm{display:block;font-size:12px;font-weight:400;margin-top:2px;opacity:.8}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .subtabs{display:flex;gap:8px;margin-bottom:16px}
+  .sub-btn{padding:8px 22px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+  .sub-btn.active{background:#d9e2f3;color:var(--navy);border-color:#a3b6d9}
+  .sub-panel{display:none}
+  .sub-panel.active{display:block}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .kpi .val{font-size:25px;font-weight:700;color:var(--navy);margin-top:6px}
+  .kpi .note{font-size:11px;color:var(--muted);margin-top:4px}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:0 1px 3px rgba(20,30,60,.06);margin-bottom:14px}
+  .panel h2{font-size:15px;color:var(--navy);margin-bottom:0;padding-bottom:9px;font-weight:700}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;margin-bottom:11px;font-size:13px}
+  .bar-track{background:#edf1f7;border-radius:5px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;font-size:11px;font-weight:600;min-width:2px}
+  .amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .donut-wrap{display:flex;align-items:center;gap:24px}
+  .legend{font-size:13px;line-height:2}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+  .cash-chart{display:flex;align-items:flex-end;gap:7px;height:150px;padding-top:8px}
+  .cash-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .cash-bar{width:100%;background:var(--navy);border-radius:3px 3px 0 0;min-height:1px}
+  .cash-bar.q{background:#5578b5}
+  .cash-lbl{font-size:10px;color:var(--muted);margin-top:5px}
+  .cash-val{font-size:9.5px;color:var(--navy);font-weight:700;margin-bottom:3px;white-space:nowrap}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:12px 14px;font-weight:600;font-size:12.5px}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td{padding:12px 14px;border-bottom:1px solid #e9edf4;vertical-align:middle}
+  tr.ent-row td{background:#d9e2f3;font-weight:700;color:var(--navy);border-top:2px solid var(--navy);font-size:13px;letter-spacing:.03em;padding:8px 14px}
+  tr.sub-row td{background:#edf1f7;font-weight:700;color:var(--navy)}
+  tr.mgr-first td{border-top:1px solid #c9d3e4}
+  tr.total-row td{background:#eef2f9;font-weight:700;color:var(--navy);border-top:2px solid var(--navy)}
+  td.fee{font-weight:700;color:var(--navy);white-space:nowrap}
+  .adot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;vertical-align:-1px}
+  .d-eq{background:#2e8b6b}
+  .d-fi{background:#1F3864}
+  .d-alt{background:#b8860b}
+  .d-cash{background:#6b7487}
+  td.ername{font-weight:600}
+  td.ergreen{font-weight:700;color:var(--navy);text-align:right;white-space:nowrap}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:9px;text-transform:uppercase}
+  .b-act{background:#e3f4e9;color:var(--green)}
+  .b-est{background:#fff4e0;color:var(--amber)}
+  .b-soft{background:#fdeaea;color:var(--red)}
+  .b-zero{background:#eceff4;color:var(--muted)}
+  .caveats{background:#fffbeb;border:1px solid #f2e3b0;border-radius:10px;padding:16px 20px;margin-top:6px;font-size:12.5px;line-height:1.65}
+  .caveats h2{font-size:13px;color:var(--amber);margin-bottom:8px;text-transform:uppercase}
+  .caveats li{margin-left:18px;margin-bottom:5px}
+
+  .tab-btn:focus-visible,.sub-btn:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+  .tscroll{overflow-x:auto}
+  .grid>*{min-width:0}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+  @media (max-width:560px){.kpis{grid-template-columns:1fr}.tabs,.subtabs{flex-wrap:wrap}.bar-row{grid-template-columns:110px 1fr 90px}.donut-wrap{flex-wrap:wrap}.cash-val{font-size:8px}}
+  .panel > .tscroll table{min-width:640px}
+</style>
